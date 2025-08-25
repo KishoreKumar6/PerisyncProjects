@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-white text-slate-900 font-sans antialiased;
+  }
+}
+/* 
+* {
+  outline: 1px solid red;
+} */

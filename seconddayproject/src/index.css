@@ -1,0 +1,17 @@
+:root{
+  --hero-overlay-start: rgba(8,10,12,0.45);
+  --hero-overlay-end: rgba(255,250,245,0.06);
+}
+
+/* soft centered gradient overlay used on hero */
+.hero-overlay {
+  background: linear-gradient(180deg, var(--hero-overlay-start) 0%, rgba(8,10,12,0.15) 35%, var(--hero-overlay-end) 100%);
+}
+
+/* make the huge background word not selectable / not interactive */
+.bg-giant {
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
