@@ -36,11 +36,12 @@ function Player({ currentTrack, isPlaying, setIsPlaying }) {
 
   const handleProgressClick = (e) => {
     const width = e.target.clientWidth;
-    console.log(width)
+    console.log(e)
     const offset = e.nativeEvent.offsetX;
     console.log(offset)
     const duration = audioRef.current.duration;
     console.log(duration)
+    console.log(audioRef)
     audioRef.current.currentTime = (offset / width) * duration;
   };
 
@@ -52,7 +53,7 @@ function Player({ currentTrack, isPlaying, setIsPlaying }) {
   };
 
   if (!currentTrack) return null;
-
+  
   return (
     <div className="bg-black border-t border-gray-800 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       {/* Left Section */}
