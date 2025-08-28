@@ -1,10 +1,11 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import HomePage from "./pages/HomePage";
 import AddEmployee from "./pages/AddEmployee";
 import EditEmployee from "./pages/EditEmployee";
-import { Toaster, toast } from "react-hot-toast";
+import { Toaster } from "react-hot-toast";
 
+// ✅ Initial fallback employee data
 const initialEmployees = [
   {
     id: 1,
@@ -49,30 +50,46 @@ const initialEmployees = [
 ];
 
 export default function App() {
-  const [employees, setEmployees] = useState(initialEmployees);
+  const [employees, setEmployees] = useState(() => {
+    const saved = localStorage.getItem("employees");
+    return saved ? JSON.parse(saved) : initialEmployees;
+  });
 
+  // ✅ Save employees to localStorage whenever employees state changes
+  useEffect(() => {
+    localStorage.setItem("employees", JSON.stringify(employees));
+  }, [employees]);
+
+  // ✅ Add Employee
   const addEmployee = (emp) => {
     setEmployees((prev) => [...prev, { id: Date.now(), ...emp }]);
   };
 
+  // ✅ Update Employee
   const updateEmployee = (id, emp) => {
     setEmployees((prev) => prev.map((e) => (e.id === id ? { id, ...emp } : e)));
   };
 
+  // ✅ Delete Employee
   const deleteEmployee = (id) => {
     setEmployees((prev) => prev.filter((e) => e.id !== id));
   };
 
   return (
     <BrowserRouter>
-      {/* Global Toaster */}
+      {/* Global toaster for notifications */}
       <Toaster position="top-right" />
       <Routes>
+        {/* Home Page -> Shows Employee Table */}
         <Route
           path="/"
           element={<HomePage employees={employees} onDelete={deleteEmployee} />}
         />
+
+        {/* Add Employee Page */}
         <Route path="/add" element={<AddEmployee onAdd={addEmployee} />} />
+
+        {/* Edit Employee Page */}
         <Route
           path="/edit/:id"
           element={

@@ -37,7 +37,7 @@ export default function HomePage({ employees, onDelete }) {
   );
 
   return (
-    <div className="max-w-6xl mx-auto py-10 px-4">
+    <div className="max-w-6xl mx-auto py-10 px-4 ">
       <h1 className="text-2xl font-semibold">Employee Management Software</h1>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -49,7 +49,10 @@ export default function HomePage({ employees, onDelete }) {
         </Link>
         <button
           className="rounded-md bg-white px-3 py-2 text-sm border text-gray-700 hover:bg-gray-50 cursor-pointer"
-          onClick={() => alert("You have been logged out.")}
+          onClick={() => {
+            localStorage.removeItem("employees");
+            toast.success("Logged out and data cleared!");
+          }}
         >
           Logout
         </button>
@@ -132,6 +135,7 @@ export default function HomePage({ employees, onDelete }) {
         </table>
       </div>
 
+      {/* Delete Confirmation Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 bg-opacity-40">
           <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-sm">

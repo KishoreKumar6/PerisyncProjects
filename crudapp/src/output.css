@@ -8,6 +8,7 @@
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
       "Courier New", monospace;
     --color-red-50: oklch(97.1% 0.013 17.38);
+    --color-red-500: oklch(63.7% 0.237 25.331);
     --color-red-600: oklch(57.7% 0.245 27.325);
     --color-red-700: oklch(50.5% 0.213 27.518);
     --color-green-600: oklch(62.7% 0.194 149.214);
@@ -283,6 +284,15 @@
   .min-w-full {
     min-width: 100%;
   }
+  .flex-3 {
+    flex: 3;
+  }
+  .flex-5 {
+    flex: 5;
+  }
+  .flex-9 {
+    flex: 9;
+  }
   .table-auto {
     table-layout: auto;
   }
@@ -544,6 +554,9 @@
   }
   .text-gray-900 {
     color: var(--color-gray-900);
+  }
+  .text-red-500 {
+    color: var(--color-red-500);
   }
   .text-red-600 {
     color: var(--color-red-600);
