@@ -7,6 +7,7 @@ import Billing from "./pages/Billing";
 import Security from "./pages/Security";
 import Support from "./pages/Support";
 import Collaborations from "./pages/Collaborations";
+import NotificationsPage from "./pages/NotificationsPage";
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
           <Route path="/security" element={<Security />} />
           <Route path="/support" element={<Support />} />
           <Route path="/collaborations" element={<Collaborations />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
         </Route>
       </Routes>
     </Router>

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useOutletContext } from "react-router-dom";
 import axios from "axios";
 import zunoyIcon from "../assets/zunoyicon.png";
+import TicketChat from "./TicketChat";
 
 function cls(...xs) {
   return xs.filter(Boolean).join(" ");
@@ -256,7 +257,7 @@ function TicketList({ onSelect, onNew }) {
   );
 }
 
-// ---------------------- New Ticket ----------------------
+// ----------------------New Ticket----------------------
 function NewTicket({ onBack, onCreated }) {
   const [serviceID, setServiceID] = useState("");
   const [category, setCategory] = useState("");
@@ -402,6 +403,7 @@ function NewTicket({ onBack, onCreated }) {
 function TicketDetail({ ticketId, onBack }) {
   const [ticket, setTicket] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("Overview");
 
   useEffect(() => {
     const fetchTicket = async () => {
@@ -433,62 +435,85 @@ function TicketDetail({ ticketId, onBack }) {
       </button>
 
       {/* Tabs */}
+
       <div className="border-b border-gray-200 mb-4">
         <nav className="flex space-x-6">
-          <button className="pb-2 text-blue-600 border-b-2 border-blue-600 font-medium">
+          <button
+            className={`pb-2 font-medium cursor-pointer ${
+              activeTab === "Overview"
+                ? "text-blue-600 border-b-2 border-blue-600"
+                : "text-gray-600"
+            }`}
+            onClick={() => setActiveTab("Overview")}
+          >
             Overview
           </button>
-          <button className="pb-2 text-gray-600 hover:text-gray-800">
+          <button
+            className={`pb-2 font-medium cursor-pointer ${
+              activeTab === "Chat"
+                ? "text-blue-600 border-b-2 border-blue-600"
+                : "text-gray-600"
+            }`}
+            onClick={() => setActiveTab("Chat")}
+          >
             Chat
           </button>
         </nav>
       </div>
 
       {/* Ticket Details */}
-      <h2 className="text-xl font-bold mb-4">Ticket details</h2>
-      <div className="border rounded-lg bg-white border-gray-300">
-        <div className="divide-y divide-gray-300">
-          <DetailRow label="Ticket No" value={ticket.ticketNum} />
-          <DetailRow label="Category" value={ticket.category} />
-          <DetailRow
-            label="Product/Service"
-            value={
-              <span className="flex items-center space-x-2">
-                <img src={zunoyIcon} alt="icon" className="w-5 h-5" />
-                <span>{ticket.product?.name}</span>
-              </span>
-            }
-          />
-          <DetailRow
-            label="Description"
-            value={
-              <span dangerouslySetInnerHTML={{ __html: ticket.description }} />
-            }
-          />
-          <DetailRow
-            label="Priority"
-            value={
-              <span className="px-3 py-1 border border-orange-400 text-orange-500 rounded-full text-sm">
-                {ticket.priority}
-              </span>
-            }
-          />
-          <DetailRow
-            label="Raised At"
-            value={
-              ticket.createdAt
-                ? new Date(ticket.createdAt).toLocaleString("en-GB", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })
-                : "N/A"
-            }
-          />
+      {activeTab === "Overview" ? (
+        <div>
+          <h2 className="text-xl font-bold mb-4">Ticket details</h2>
+          <div className="border rounded-lg bg-white border-gray-300">
+            <div className="divide-y divide-gray-300">
+              <DetailRow label="Ticket No" value={ticket.ticketNum} />
+              <DetailRow label="Category" value={ticket.category} />
+              <DetailRow
+                label="Product/Service"
+                value={
+                  <span className="flex items-center space-x-2">
+                    <img src={zunoyIcon} alt="icon" className="w-5 h-5" />
+                    <span>{ticket.product?.name}</span>
+                  </span>
+                }
+              />
+              <DetailRow
+                label="Description"
+                value={
+                  <span
+                    dangerouslySetInnerHTML={{ __html: ticket.description }}
+                  />
+                }
+              />
+              <DetailRow
+                label="Priority"
+                value={
+                  <span className="px-3 py-1 border border-orange-400 text-orange-500 rounded-full text-sm">
+                    {ticket.priority}
+                  </span>
+                }
+              />
+              <DetailRow
+                label="Raised At"
+                value={
+                  ticket.createdAt
+                    ? new Date(ticket.createdAt).toLocaleString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
+                    : "N/A"
+                }
+              />
+            </div>
+          </div>
         </div>
-      </div>
+      ) : (
+        <TicketChat ticketId={ticketId} />
+      )}
     </div>
   );
 }

@@ -119,8 +119,8 @@ const Apps = () => {
                   )}
                 >
                   {product.tierInfo?.name
-                    ? "Try Now"
-                    : "Subscribe"}
+                    ? "View Dashboard"
+                    : "Try Now"}
                 </button>
               </div>
             ))}
