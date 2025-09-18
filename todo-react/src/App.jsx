@@ -1,92 +1,446 @@
+// import React, { useEffect, useState } from "react";
+// import User from "./pages/User";
+// import AddForm from "./pages/AddForm";
+
+// const App = () => {
+//   const classroom = {
+//     class: 10,
+//     id: 1,
+//     students: [
+//       {
+//         name: "Student 1",
+//         rollNo: 101,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 78 },
+//           { name: "English", marks: 85 },
+//           { name: "Science", marks: 69 },
+//           { name: "History", marks: 74 },
+//           { name: "Geography", marks: 80 },
+//         ],
+//       },
+//       {
+//         name: "Student 2",
+//         rollNo: 102,
+//         attendedExam: false,
+//         subjects: [
+//           { name: "Math", marks: 55 },
+//           { name: "English", marks: 65 },
+//           { name: "Science", marks: 72 },
+//           { name: "History", marks: 48 },
+//           { name: "Geography", marks: 60 },
+//         ],
+//       },
+//       {
+//         name: "Student 3",
+//         rollNo: 103,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 92 },
+//           { name: "English", marks: 88 },
+//           { name: "Science", marks: 95 },
+//           { name: "History", marks: 90 },
+//           { name: "Geography", marks: 85 },
+//         ],
+//       },
+//       {
+//         name: "Student 4",
+//         rollNo: 104,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 67 },
+//           { name: "English", marks: 70 },
+//           { name: "Science", marks: 75 },
+//           { name: "History", marks: 64 },
+//           { name: "Geography", marks: 72 },
+//         ],
+//       },
+//       {
+//         name: "Student 5",
+//         rollNo: 105,
+//         attendedExam: false,
+//         subjects: [
+//           { name: "Math", marks: 40 },
+//           { name: "English", marks: 55 },
+//           { name: "Science", marks: 50 },
+//           { name: "History", marks: 45 },
+//           { name: "Geography", marks: 52 },
+//         ],
+//       },
+//       {
+//         name: "Student 6",
+//         rollNo: 106,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 82 },
+//           { name: "English", marks: 77 },
+//           { name: "Science", marks: 88 },
+//           { name: "History", marks: 80 },
+//           { name: "Geography", marks: 86 },
+//         ],
+//       },
+//       {
+//         name: "Student 7",
+//         rollNo: 107,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 60 },
+//           { name: "English", marks: 58 },
+//           { name: "Science", marks: 63 },
+//           { name: "History", marks: 55 },
+//           { name: "Geography", marks: 62 },
+//         ],
+//       },
+//       {
+//         name: "Student 8",
+//         rollNo: 108,
+//         attendedExam: false,
+//         subjects: [
+//           { name: "Math", marks: 48 },
+//           { name: "English", marks: 50 },
+//           { name: "Science", marks: 45 },
+//           { name: "History", marks: 52 },
+//           { name: "Geography", marks: 40 },
+//         ],
+//       },
+//       {
+//         name: "Student 9",
+//         rollNo: 109,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 88 },
+//           { name: "English", marks: 91 },
+//           { name: "Science", marks: 85 },
+//           { name: "History", marks: 87 },
+//           { name: "Geography", marks: 90 },
+//         ],
+//       },
+//       {
+//         name: "Student 10",
+//         rollNo: 110,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 73 },
+//           { name: "English", marks: 76 },
+//           { name: "Science", marks: 70 },
+//           { name: "History", marks: 78 },
+//           { name: "Geography", marks: 75 },
+//         ],
+//       },
+//     ],
+//   };
+//   const [students, setStudents] = useState(classroom.students);
+
+//   return (
+//     <div>
+//       <div className="text-2xl p-10">
+//         <h1 className="font-bold">Student Table</h1>
+//         <div>
+//           <AddForm setStudents={setStudents} />
+//         </div>
+//         <User students={students} setStudents={setStudents} />
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default App;
+
+// import React, { useState } from "react";
+// import AddForm from "./pagesList.jsx/AddForm";
+// import UserrList from "./pagesList.jsx/UserrList";
+
+// const App = () => {
+//   const classroom = {
+//     class: 10,
+//     id: 1,
+//     students: [
+//       {
+//         name: "Student 1",
+//         rollNo: 101,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 78 },
+//           { name: "English", marks: 85 },
+//           { name: "Science", marks: 69 },
+//           { name: "History", marks: 74 },
+//           { name: "Geography", marks: 80 },
+//         ],
+//       },
+//       {
+//         name: "Student 2",
+//         rollNo: 102,
+//         attendedExam: false,
+//         subjects: [
+//           { name: "Math", marks: 55 },
+//           { name: "English", marks: 65 },
+//           { name: "Science", marks: 72 },
+//           { name: "History", marks: 48 },
+//           { name: "Geography", marks: 60 },
+//         ],
+//       },
+//       {
+//         name: "Student 3",
+//         rollNo: 103,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 92 },
+//           { name: "English", marks: 88 },
+//           { name: "Science", marks: 95 },
+//           { name: "History", marks: 90 },
+//           { name: "Geography", marks: 85 },
+//         ],
+//       },
+//       {
+//         name: "Student 4",
+//         rollNo: 104,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 67 },
+//           { name: "English", marks: 70 },
+//           { name: "Science", marks: 75 },
+//           { name: "History", marks: 64 },
+//           { name: "Geography", marks: 72 },
+//         ],
+//       },
+//       {
+//         name: "Student 5",
+//         rollNo: 105,
+//         attendedExam: false,
+//         subjects: [
+//           { name: "Math", marks: 40 },
+//           { name: "English", marks: 55 },
+//           { name: "Science", marks: 50 },
+//           { name: "History", marks: 45 },
+//           { name: "Geography", marks: 52 },
+//         ],
+//       },
+//       {
+//         name: "Student 6",
+//         rollNo: 106,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 82 },
+//           { name: "English", marks: 77 },
+//           { name: "Science", marks: 88 },
+//           { name: "History", marks: 80 },
+//           { name: "Geography", marks: 86 },
+//         ],
+//       },
+//       {
+//         name: "Student 7",
+//         rollNo: 107,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 60 },
+//           { name: "English", marks: 58 },
+//           { name: "Science", marks: 63 },
+//           { name: "History", marks: 55 },
+//           { name: "Geography", marks: 62 },
+//         ],
+//       },
+//       {
+//         name: "Student 8",
+//         rollNo: 108,
+//         attendedExam: false,
+//         subjects: [
+//           { name: "Math", marks: 48 },
+//           { name: "English", marks: 50 },
+//           { name: "Science", marks: 45 },
+//           { name: "History", marks: 52 },
+//           { name: "Geography", marks: 40 },
+//         ],
+//       },
+//       {
+//         name: "Student 9",
+//         rollNo: 109,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 88 },
+//           { name: "English", marks: 91 },
+//           { name: "Science", marks: 85 },
+//           { name: "History", marks: 87 },
+//           { name: "Geography", marks: 90 },
+//         ],
+//       },
+//       {
+//         name: "Student 10",
+//         rollNo: 110,
+//         attendedExam: true,
+//         subjects: [
+//           { name: "Math", marks: 73 },
+//           { name: "English", marks: 76 },
+//           { name: "Science", marks: 70 },
+//           { name: "History", marks: 78 },
+//           { name: "Geography", marks: 75 },
+//         ],
+//       },
+//     ],
+//   };
+
+//   const [students, setStudents] = useState(classroom.students);
+//   const [editIndex, setEditIndex] = useState(-1);
+
+//   return (
+//     <div>
+//       <div className="text-2xl p-10">
+//         <h1 className="font-bold">Student Table</h1>
+//         <div>
+//           <AddForm setStudents={setStudents} editIndex={editIndex}/>
+//         </div>
+//         <div>
+//           <UserrList students={students} setStudents={setStudents} />
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default App;
+
 import React, { useState } from "react";
+import AddSub from "./AddSubject/AddSub";
+import SubjectTab from "./AddSubject/SubjectTab";
 
-function App() {
-  const [todos, setTodos] = useState([]);
-  const [text, setText] = useState("");
-
-  const addTodo = () => {
-    if (text.trim() === "") return;
-    const newTodo = {
-      id: Date.now(),
-      text: text,
-      completed: false,
-    };
-    setTodos([...todos, newTodo]);
-    setText("");
+const App = () => {
+  const classroom = {
+    class: 10,
+    id: 1,
+    students: [
+      {
+        name: "Student 1",
+        rollNo: 101,
+        attendedExam: true,
+        subjects: [
+          { name: "Math", marks: 78 },
+          { name: "English", marks: 85 },
+          { name: "Science", marks: 69 },
+          { name: "History", marks: 74 },
+          { name: "Geography", marks: 80 },
+        ],
+      },
+      {
+        name: "Student 2",
+        rollNo: 102,
+        attendedExam: false,
+        subjects: [
+          { name: "Math", marks: 55 },
+          { name: "English", marks: 65 },
+          { name: "Science", marks: 72 },
+          { name: "History", marks: 48 },
+          { name: "Geography", marks: 60 },
+        ],
+      },
+      {
+        name: "Student 3",
+        rollNo: 103,
+        attendedExam: true,
+        subjects: [
+          { name: "Math", marks: 92 },
+          { name: "English", marks: 88 },
+          { name: "Science", marks: 95 },
+          { name: "History", marks: 90 },
+          { name: "Geography", marks: 85 },
+        ],
+      },
+      {
+        name: "Student 4",
+        rollNo: 104,
+        attendedExam: true,
+        subjects: [
+          { name: "Math", marks: 67 },
+          { name: "English", marks: 70 },
+          { name: "Science", marks: 75 },
+          { name: "History", marks: 64 },
+          { name: "Geography", marks: 72 },
+        ],
+      },
+      {
+        name: "Student 5",
+        rollNo: 105,
+        attendedExam: false,
+        subjects: [
+          { name: "Math", marks: 40 },
+          { name: "English", marks: 55 },
+          { name: "Science", marks: 50 },
+          { name: "History", marks: 45 },
+          { name: "Geography", marks: 52 },
+        ],
+      },
+      {
+        name: "Student 6",
+        rollNo: 106,
+        attendedExam: true,
+        subjects: [
+          { name: "Math", marks: 82 },
+          { name: "English", marks: 77 },
+          { name: "Science", marks: 88 },
+          { name: "History", marks: 80 },
+          { name: "Geography", marks: 86 },
+        ],
+      },
+      {
+        name: "Student 7",
+        rollNo: 107,
+        attendedExam: true,
+        subjects: [
+          { name: "Math", marks: 60 },
+          { name: "English", marks: 58 },
+          { name: "Science", marks: 63 },
+          { name: "History", marks: 55 },
+          { name: "Geography", marks: 62 },
+        ],
+      },
+      {
+        name: "Student 8",
+        rollNo: 108,
+        attendedExam: false,
+        subjects: [
+          { name: "Math", marks: 48 },
+          { name: "English", marks: 50 },
+          { name: "Science", marks: 45 },
+          { name: "History", marks: 52 },
+          { name: "Geography", marks: 40 },
+        ],
+      },
+      {
+        name: "Student 9",
+        rollNo: 109,
+        attendedExam: true,
+        subjects: [
+          { name: "Math", marks: 88 },
+          { name: "English", marks: 91 },
+          { name: "Science", marks: 85 },
+          { name: "History", marks: 87 },
+          { name: "Geography", marks: 90 },
+        ],
+      },
+      {
+        name: "Student 10",
+        rollNo: 110,
+        attendedExam: true,
+        subjects: [
+          { name: "Math", marks: 73 },
+          { name: "English", marks: 76 },
+          { name: "Science", marks: 70 },
+          { name: "History", marks: 78 },
+          { name: "Geography", marks: 75 },
+        ],
+      },
+    ],
   };
-
-  const toggleTodo = (id) => {
-    setTodos((prevTodos) =>
-      prevTodos.map((todo) => {
-        if (todo.id === id) {
-          return { ...todo, completed: !todo.completed };
-        }
-        return todo;
-      })
-    );
-  };
-
-  const deleteTodo = (id) => {
-    setTodos((prevTodos) =>
-      prevTodos.filter((todo) => {
-        return !(todo.id === id && todo.completed);
-      })
-    );
-  };
-
+  const [students, setStudents] = useState(classroom.students);
   return (
-    <div className="h-screen bg-black">
-      <div className="bg-gray-900 mx-auto max-w-5xl px-8 py-10 border border-white">
-        <h1 className="text-3xl text-white font-semibold mb-5">My Tasks</h1>
-
-        <div className="flex gap-3 mb-6">
-          <button
-            onClick={addTodo}
-            className="text-white border rounded-2xl px-3 py-1 bg-blue-500 font-semibold"
-          >
-            Add Task
-          </button>
-          <input
-            className="border border-white px-3 py-1 rounded-2xl bg-white w-[40%]"
-            placeholder="Enter the text..."
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-        </div>
-
-        <ul className="space-y-3">
-          {todos.map((todo) => (
-            <li
-              key={todo.id}
-              className="flex items-center justify-between bg-gray-800 text-white px-4 py-2 rounded-xl"
-            >
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={todo.completed}
-                  onChange={() => toggleTodo(todo.id)}
-                  className="h-5 w-5"
-                />
-                <span
-                  className={`${
-                    todo.completed ? "line-through text-gray-400" : ""
-                  }`}
-                >
-                  {todo.text}
-                </span>
-              </div>
-              <button
-                onClick={() => deleteTodo(todo.id)}
-                className="bg-red-500 text-white px-3 py-1 rounded-xl"
-              >
-                Delete
-              </button>
-            </li>
-          ))}
-        </ul>
+    <div className="p-10">
+      <div className="text-2xl font-semibold">Add Subjects</div>
+      <div>
+        <AddSub setStudents={setStudents}/>
+      </div>
+      <div>
+        <SubjectTab students={students} setStudents={setStudents} />
       </div>
     </div>
   );
-}
+};
 
 export default App;
