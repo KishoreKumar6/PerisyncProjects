@@ -62,7 +62,7 @@ const Login = () => {
       );
       console.log("Response:", response.data);
       alert("Login Successfull!...");
-      navigate("/dashboard");
+      navigate("/projects");
     } catch (err) {
       alert("Failed Login, Check Email and Password");
       console.error("Error:", err);
