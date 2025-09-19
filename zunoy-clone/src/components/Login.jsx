@@ -5,12 +5,15 @@ import LoginImage2 from "../assets/LoginImage2.png";
 import LoginImage3 from "../assets/LoginImage3.png";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const Login = () => {
   const [userName, setUserName] = useState("");
   const [userPassword, setUserPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
 
   const rightSideSentencesArray = [
     {
@@ -39,6 +42,7 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
     const payload = {
       email: userName,
@@ -61,11 +65,13 @@ const Login = () => {
         payload
       );
       console.log("Response:", response.data);
-      alert("Login Successfull!...");
+      toast.success("Login successful! Redirecting...");
       navigate("/projects");
     } catch (err) {
-      alert("Failed Login, Check Email and Password");
       console.error("Error:", err);
+      toast.error("Login Failed, Please check the Password and Email");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -140,7 +146,7 @@ const Login = () => {
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg mb-2 cursor-pointer"
             onClick={handleSubmit}
           >
-            Login
+            {loading ? "Loading..." : "Login"}
           </button>
           <span className="text-sm text-blue-600 cursor-pointer hover:underline">
             Forgot Password?
@@ -189,6 +195,7 @@ const Login = () => {
           ))}
         </div>
       </div>
+      <ToastContainer position="bottom-right" />
     </div>
   );
 };

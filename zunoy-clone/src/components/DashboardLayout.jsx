@@ -23,7 +23,7 @@ const DashboardLayout = () => {
 
         <div className="flex gap-4 items-center">
           <div className="cursor-pointer hover:bg-gray-100 rounded-full px-1 py-1">
-            <Sidebar size={25} strokeWidth={2} className="text-gray-500" />
+            <Sidebar size={23} strokeWidth={2} className="text-gray-500" />
           </div>
           <Moon
             size={30}
@@ -55,7 +55,7 @@ const DashboardLayout = () => {
             <Globe
               size={15}
               className={`${
-                location.path === "projects" ? "text-blue-600" : "text-gray-600"
+                location.path === "/projects" ? "text-blue-600" : "text-gray-600"
               }`}
             />
             <label className="cursor-pointer">Projects</label>
