@@ -376,11 +376,11 @@ const SubHeader = () => {
         </div>
 
         {/* 3 cards */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-10 max-w-6xl mx-auto">
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-10 max-w-6xl mx-auto ">
           {/* Card 1 */}
-          <div className="flex flex-col items-center text-center">
-            <div className="w-25 h-25 flex items-center justify-center rounded-full bg-red-100 hover:bg-white hover:border-5 hover:border-red-200">
-              <Key className="w-8 h-8 text-red-500 hover:h-10 hover:scale-120" />
+          <div className="flex flex-col items-center text-center group">
+            <div className="w-25 h-25 flex items-center justify-center rounded-full bg-red-100 group-hover:bg-white group-hover:border-5 group-hover:border-red-200">
+              <Key className="w-8 h-8 text-red-500 hover:h-10 group-hover:scale-120" />
             </div>
             <h3 className="mt-4 text-lg font-semibold text-gray-900">
               Access and Opportunity
@@ -392,9 +392,9 @@ const SubHeader = () => {
           </div>
 
           {/* Card 2 */}
-          <div className="flex flex-col items-center text-center">
-            <div className="w-25 h-25 flex items-center justify-center rounded-full bg-red-100 hover:bg-white hover:border-5 hover:border-red-200">
-              <Laptop className="w-8 h-8 text-red-500 hover:scale-120" />
+          <div className="flex flex-col items-center text-center group">
+            <div className="w-25 h-25 flex items-center justify-center rounded-full bg-red-100  group-hover:bg-white group-hover:border-5 group-hover:border-red-200">
+              <Laptop className="w-8 h-8 text-red-500 group-hover:scale-120" />
             </div>
             <h3 className="mt-4 text-lg font-semibold text-gray-900">
               Work On Your Terms
@@ -406,9 +406,9 @@ const SubHeader = () => {
           </div>
 
           {/* Card 3 */}
-          <div className="flex flex-col items-center text-center">
-            <div className="w-25 h-25 flex items-center justify-center rounded-full bg-red-100 hover:bg-white hover:border-5 hover:border-red-200">
-              <Handshake className="w-8 h-8 text-red-500 hover:scale-120" />
+          <div className="flex flex-col items-center text-center group">
+            <div className="w-25 h-25 flex items-center justify-center rounded-full bg-red-100 group-hover:bg-white group-hover:border-5 group-hover:border-red-200">
+              <Handshake className="w-8 h-8 text-red-500 group-hover:scale-120" />
             </div>
             <h3 className="mt-4 text-lg font-semibold text-gray-900">
               Earn Competitive Rates
@@ -420,10 +420,10 @@ const SubHeader = () => {
           </div>
         </div>
         <div>
-          <div className="grid grid-cols-1 md:grid-cols-2 mt-15 gap-10 max-w-3xl mx-auto">
-            <div className="flex flex-col items-center text-center">
-              <div className="w-25 h-25 flex items-center justify-center rounded-full bg-red-100 hover:bg-white hover:border-5 hover:border-red-200">
-                <User className="w-8 h-8 text-red-500 hover:h-10 hover:scale-120" />
+          <div className="grid grid-cols-1 md:grid-cols-2 mt-15 gap-10 max-w-3xl mx-auto ">
+            <div className="flex flex-col items-center text-center group">
+              <div className="w-25 h-25 flex items-center justify-center rounded-full bg-red-100 group-hover:bg-white group-hover:border-5 group-hover:border-red-200">
+                <User className="w-8 h-8 text-red-500 hover:h-10 group-hover:scale-120" />
               </div>
               <h3 className="mt-4 text-lg font-semibold text-gray-900">
                 Grow Your Professional Network
@@ -433,9 +433,9 @@ const SubHeader = () => {
                 learning from a community of like minded developer peers.
               </p>
             </div>
-            <div className="flex flex-col items-center text-center">
-              <div className="w-25 h-25 flex items-center justify-center rounded-full bg-red-100 hover:bg-white hover:border-5 hover:border-red-200">
-                <Handshake className="w-8 h-8 text-red-500 hover:scale-120" />
+            <div className="flex flex-col items-center text-center group">
+              <div className="w-25 h-25 flex items-center justify-center rounded-full bg-red-100 group-hover:bg-white group-hover:border-5 group-hover:border-red-200">
+                <Handshake className="w-8 h-8 text-red-500 group-hover:scale-120" />
               </div>
               <h3 className="mt-4 text-lg font-semibold text-gray-900">
                 A Partner for Your Career Goals

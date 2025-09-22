@@ -17,7 +17,7 @@ const Header = () => {
 
   return (
     <div className="mx-auto max-w-[93%] relative">
-      <div className="flex justify-between py-7 sticky top-0 bg-white/90 z-50">
+      <div className="flex justify-between py-3 sticky top-0 bg-white/90 z-50">
         <div className="flex items-center">
           <div className="flex w-full gap-10">
             <a href="#" className="text-3xl font-medium pb-3 ">
