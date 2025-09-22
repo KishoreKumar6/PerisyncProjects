@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import SubHeader from "../pages/SubHeader";
 import ResourceImage1 from "../assets/ResourceImage1.png";
+import { Menu, X } from "lucide-react";
 
 const Header = () => {
   const [activeLink, setActiveLink] = useState(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const headers = [
     { name: "Why Hyqoo" },
@@ -18,14 +20,56 @@ const Header = () => {
       <div className="flex justify-between py-7 sticky top-0 bg-white/90 z-50">
         <div className="flex items-center">
           <div className="flex w-full gap-10">
-            <a href="#" className="text-3xl font-medium pb-3">
+            <a href="#" className="text-3xl font-medium pb-3 ">
               Hyqoo
             </a>
+
+            <div className="lg:hidden absolute right-0">
+              <button
+                onClick={() => {
+                  setMobileOpen(!mobileOpen);
+                }}
+              >
+                {mobileOpen ? (
+                  <X size={28} className="cursor-pointer" />
+                ) : (
+                  <Menu size={28} className="cursor-pointer" />
+                )}
+              </button>
+            </div>
+
+            {mobileOpen && (
+              <div className="lg:hidden absolute top-[80px] left-0 w-full bg-white shadow-md rounded-lg p-6 space-y-4 z-50">
+                {headers.map((item, index) => (
+                  <p
+                    key={index}
+                    onClick={() => {
+                      setActiveLink(item.name);
+                      setMobileOpen(false);
+                    }}
+                    className={`cursor-pointer text-md ${
+                      activeLink === item.name
+                        ? "text-orange-600 font-bold"
+                        : "text-gray-600"
+                    }`}
+                  >
+                    {item.name}
+                  </p>
+                ))}
+                <hr />
+                <p className="text-sm font-semibold cursor-pointer">
+                  HIRE TALENT
+                </p>
+                <p className="text-sm font-semibold cursor-pointer">
+                  APPLY FOR JOBS
+                </p>
+              </div>
+            )}
 
             {headers.map((item, index) => (
               <div
                 key={index}
-                className={`relative flex justify-around items-center ${
+                className={`relative lg:flex justify-around items-center hidden ${
                   item.name === "Resources" ? "group" : ""
                 }`}
               >
@@ -96,7 +140,7 @@ const Header = () => {
           </div>
         </div>
 
-        <div className="flex gap-10 py-3">
+        <div className="hidden lg:flex gap-10 py-3">
           <p className="border-2 rounded-full px-8 hover:bg-orange-500 hover:text-white border-gray-600 font-semibold text-sm cursor-pointer flex items-center py-3 hover:border-orange-500">
             HIRE TALENT
             <img
