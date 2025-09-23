@@ -4,7 +4,6 @@ import HeaderImage from "../assets/HeaderImage.png";
 import slideImage1 from "../assets/slideImage1.png";
 import footer1 from "../assets/footer1.png";
 import footer2 from "../assets/footer2.png";
-
 import {
   Key,
   Laptop,
@@ -23,6 +22,7 @@ import {
   Facebook,
   Twitter,
   Linkedin,
+  X,
 } from "lucide-react";
 import videoImage from "../assets/videoImage.png";
 
@@ -278,8 +278,18 @@ const SubHeader = () => {
       ],
     },
   ];
+
+  const [visible, setVisible] = useState(6);
+  const [selectedItem, setSelectedItem] = useState(null);
+
+  const loadMore = () => {
+    setVisible((prev) => prev + 3);
+  };
+  const loadLess = () => {
+    setVisible((prev) => prev - 3);
+  };
   return (
-    <div className="mt-1">
+    <div className=" mx-auto w-[93%]">
       <section>
         <div className="flex justify-between  lg:flex-row items-center lg:items-start px-4 lg:px-0 flex-col ">
           <div className="mt-17">
@@ -303,7 +313,7 @@ const SubHeader = () => {
           <div className="relative">
             <div className="flex">
               <svg
-                className="absolute right-65 invisible lg:visible"
+                className="absolute right-65 hidden lg:flex"
                 width="375"
                 height="540"
                 viewBox="0 0 375 550"
@@ -329,7 +339,7 @@ const SubHeader = () => {
                 </defs>
               </svg>
               <svg
-                className="invisible lg:visible"
+                className="hidden lg:flex"
                 width="375"
                 height="540"
                 viewBox="0 0 375 550"
@@ -355,7 +365,7 @@ const SubHeader = () => {
                 </defs>
               </svg>
             </div>
-            <div className=" absolute lg:bottom-34 right-0 lg:w-[140%] w-full bottom-15">
+            <div className="absolute lg:bottom-34 right-0 lg:w-[140%] w-full bottom-15">
               <img src={HeaderImage} className="h-80 w-[240%]" />
             </div>
           </div>
@@ -479,9 +489,12 @@ const SubHeader = () => {
 
       <section>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 lg:w-full mt-15 gap-7">
-          {work.map((item, index) => (
+          {work.slice(0, visible).map((item, index) => (
             <div key={index} className="flex justify-center">
-              <div className="group lg:w-full lg:h-60  md:h-66 shadow-lg border-gray-300 border rounded-2xl hover:bg-orange-600 hover:cursor-pointer py-4 px-6">
+              <div
+                className="group lg:w-full lg:h-60  md:h-66 shadow-lg border-gray-300 border rounded-2xl hover:bg-orange-600 hover:cursor-pointer py-4 px-6"
+                onClick={() => setSelectedItem(item)}
+              >
                 <p className="font-semibold text-orange-500 group-hover:text-white text-sm mb-2">
                   {item.role}
                 </p>
@@ -518,11 +531,58 @@ const SubHeader = () => {
             </div>
           ))}
         </div>
-        <div className="flex justify-center items-center">
-          <button className="bg-orange-600 hover:bg-orange-700 cursor-pointer px-5 py-3 rounded-full mt-15 text-white hover:underline">
-            See More
-          </button>
-        </div>
+        {visible < work.length && (
+          <div className="flex justify-center items-center">
+            <button
+              className="bg-orange-600 hover:bg-orange-700 cursor-pointer px-5 py-3 rounded-full mt-15 text-white hover:underline"
+              onClick={() => loadMore()}
+            >
+              See More
+            </button>
+          </div>
+        )}
+        {visible >= work.length && (
+          <div className="flex justify-center items-center">
+            <button
+              className="bg-orange-600 hover:bg-orange-700 cursor-pointer px-5 py-3 rounded-full mt-15 text-white hover:underline"
+              onClick={() => loadLess()}
+            >
+              See Less
+            </button>
+          </div>
+        )}
+
+        {selectedItem && (
+          <div className="fixed inset-0 bg-white/90 bg-opacity-50 flex justify-center items-center z-50">
+            <div className="bg-white rounded-2xl shadow-lg w-[90%] md:w-[70%] lg:w-[50%] p-6 relative">
+              <button
+                className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 border rounded-full cursor-pointer"
+                onClick={() => setSelectedItem(null)}
+              >
+                <X size={24} />
+              </button>
+
+              <h2 className="text-2xl font-bold text-orange-600 mb-3">
+                {selectedItem.role}
+              </h2>
+              <h3 className="text-lg font-semibold mb-2">
+                {selectedItem.subRole}
+              </h3>
+              <div className="flex justify-between mb-4">
+                <p className="flex gap-2 text-gray-600 font-medium">
+                  <BriefcaseBusiness /> {selectedItem.experience}
+                </p>
+                <p className="flex gap-2 text-gray-600 font-medium">
+                  <Clock size={20} /> {selectedItem.hire}
+                </p>
+              </div>
+              <p className="text-gray-700 mb-4">{selectedItem.description}</p>
+              <div className="flex items-center gap-2 text-gray-600 font-medium">
+                <MapPin /> {selectedItem.location}
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
       <section>
@@ -704,7 +764,7 @@ const SubHeader = () => {
       </section>
 
       <footer>
-        <div className="h-screen border-t-2 border-gray-300 mt-15">
+        <div className="h-100 border-t-2 border-gray-300 mt-15">
           <div className="mt-7 flex justify-between flex-wrap">
             <div>
               <div className="flex gap-7 text-gray-400">
