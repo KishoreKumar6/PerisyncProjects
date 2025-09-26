@@ -1,0 +1,7 @@
+@font-face {
+  font-family: 'Telegraph Ultra Bolt';
+  src: url('/fonts/TelegraphUltraBolt.woff2') format('woff2'),
+       url('/fonts/TelegraphUltraBolt.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
