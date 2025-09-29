@@ -72,10 +72,11 @@ function App() {
           </div>
 
           {/* Center */}
-          <div className="flex items-center justify-start">
+          <div className="flex-1 mx-4">
             <input
-              className="bg-white text-black text-lg px-5 w-full md:w-150 lg:w-220 text-left h-10 rounded-l-md "
+              type="text"
               placeholder="Search mailbox"
+              className="lg:ml-40 w-full lg:w-[62%] bg-white text-slate-800 rounded-l-md py-2 pl-3 pr-8 focus:outline-none"
             />
           </div>
 
@@ -141,12 +142,26 @@ function App() {
                   <Trash2 />
                   <p>Delete all</p>
                 </div>
+
+                <div className="absolute bottom-0 flex items-center justify-between px-3 py-2">
+                  <button className="flex items-center space-x-2 text-sm text-gray-600 hover:text-slate-800">
+                    <Info size={16} /> <span>About</span>
+                  </button>
+                  <div className="ml-20 flex items-center space-x-2">
+                    <button className="p-1 rounded hover:bg-gray-200 border border-gray-400">
+                      <Bell size={18} />
+                    </button>
+                    <button className="p-1 rounded hover:bg-gray-200 border border-gray-400">
+                      <Settings size={18} />
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}
 
           {!showSidebar && (
-            <div className="border border-gray-300 rounded-lg md:h-[20%] lg:h-[20%] w-[58%] hidden md:block">
+            <div className="border border-gray-300 rounded-lg md:h-[20%] lg:h-[20%] w-[58%]  hidden md:block">
               <div className="flex gap-4 justify-between rounded-t-lg  bg-blue-950 text-white px-5 py-2">
                 <div className="flex gap-4">
                   <div>
