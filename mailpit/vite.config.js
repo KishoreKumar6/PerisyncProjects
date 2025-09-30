@@ -11,7 +11,7 @@ export default defineConfig({
         target: 'https://mailpit.perisync.work/',
         changeOrigin: true,
         secure: false, // only keep if your cert is self-signed
-        rewrite: (path) => path.replace(/^\/api/, '')
+        // rewrite: (path) => path.replace(/^\/api/, '')
       }
     }
   }
