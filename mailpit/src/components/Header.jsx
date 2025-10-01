@@ -16,6 +16,7 @@ import {
 const Header = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [messages, setMessages] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
 
   // https://znginx.perisync.work/5pquFobQ/api/v1/messages
 
@@ -23,12 +24,9 @@ const Header = () => {
   useEffect(() => {
     const fetchMessages = async () => {
       try {
-        const res = await axios.get(
-          "/api/v1/messages",
-          {
-            params: { limit: 50 },
-          }
-        );
+        const res = await axios.get("/api/v1/messages", {
+          params: { limit: 50 },
+        });
         setMessages(res.data.messages || []);
         console.log(res.data.messages);
       } catch (err) {
@@ -38,6 +36,10 @@ const Header = () => {
 
     fetchMessages();
   }, []);
+
+  const filteredMailbox = messages.filter((mail) =>
+    mail.Subject.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="flex flex-col h-screen">
@@ -61,6 +63,8 @@ const Header = () => {
               type="text"
               placeholder="Search mailbox"
               className="w-full bg-white text-gray-800 rounded-md py-2 pl-3 pr-10 focus:outline-none border border-gray-700"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
             <div className="absolute right-0 lg:right-0 top-1/2 -translate-y-1/2 bg-[#2c3e50] p-2 rounded-rmd px-2.5 cursor-pointer hover:bg-gray-600 text-gray-600 hover:text-white">
               <Search className=" hover:text-white duration-200 transition-all" />
@@ -374,7 +378,7 @@ const Header = () => {
           className="md:flex-1 px-1 py-1 overflow-y-auto"
           style={{ scrollbarWidth: "none" }}
         >
-          {messages.map((msg, index) => (
+          {filteredMailbox.map((msg, index) => (
             <MessageRow key={index} msg={msg} />
           ))}
         </main>

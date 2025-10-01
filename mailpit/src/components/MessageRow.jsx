@@ -3,7 +3,7 @@ import { formatDistanceToNow } from "date-fns";
 import { useNavigate } from "react-router-dom";
 
 // type - small, big
-const MessageRow = ({ msg, width, widthFull, block, hidden }) => {
+const MessageRow = ({ msg }) => {
   const navigate = useNavigate();
 
   const handleClick = () => {

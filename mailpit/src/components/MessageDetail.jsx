@@ -10,22 +10,28 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { vs } from "react-syntax-highlighter/dist/esm/styles/prism";
 
-const MessageDetail = () => {
+const MessageDetail = (msg) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [message, setMessage] = useState([]);
   const [detailedMsg, setDetailedMsg] = useState([]);
   const [activeTab, setActiveTab] = useState("HTML");
+  const [selectedId, setSelectedId] = useState(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [link, setLink] = useState([]);
 
   // https://znginx.perisync.work/5pquFobQ/api/v1/messages/${id}
+  // https://mailpit.perisync.work/api/v1/message/HKLiqPzb2Nj5p7eP3ZAM8G/link-check
 
   useEffect(() => {
     const fetchMessage = async () => {
       try {
         const res = await axios.get(`/api/v1/messages`);
         setMessage(res.data.messages);
-        console.log(res.data.messages);
+        console.log("messages", res.data.messages);
       } catch (err) {
         console.error("Error fetching message:", err);
       }
@@ -39,6 +45,7 @@ const MessageDetail = () => {
       try {
         const res = await axios.get(`/api/v1/message/${id}`);
         setDetailedMsg(res.data || "no");
+
         console.log(res.data);
       } catch (err) {
         console.error("Error fetching message:", err);
@@ -48,13 +55,58 @@ const MessageDetail = () => {
     fetchDetailedMessage();
   }, [id]);
 
-  const handleClick = (msgId) => {
-    navigate(`/message/${msgId}`);
+  useEffect(() => {
+    const fetchLink = async () => {
+      try {
+        const res = await axios.get(`/api/v1/message/${id}/link-check`);
+        setLink(res.data || "no data");
+
+        console.log("Link", res.data);
+      } catch (err) {
+        console.error("Error fetching message:", err);
+      }
+    };
+
+    fetchLink();
+  }, [id]);
+
+  const handleClick = (id) => {
+    setSelectedId(id);
+    navigate(`/messages/${id}`);
   };
 
-  const handleTabChange = (tab) => {
-    setActiveTab(tab);
+  const handleNxt = () => {
+    const nextIndex = (currentIndex + 1) % message.length;
+    setCurrentIndex(nextIndex);
+
+    const nextObjectId = message[nextIndex].ID;
+    console.log("Next Object ID:", nextObjectId);
+    console.log("CI", currentIndex);
+    setSelectedId(nextObjectId);
+    navigate(`/messages/${nextObjectId}`);
   };
+
+  const handleBack = () => {
+    if (currentIndex === 0) return;
+
+    const nextIndex = (currentIndex - 1) % message.length;
+    setCurrentIndex(nextIndex);
+
+    const nextObjectId = message[nextIndex].ID;
+    console.log("Next Object ID:", nextObjectId);
+    console.log("CI", currentIndex);
+    setSelectedId(nextObjectId);
+    navigate(`/messages/${nextObjectId}`);
+  };
+  console.log(link);
+
+  // const [filtered, setFiltered] = useState({})  
+  // useEffect(() => {
+  //   link?.Links.foreach((link, idx) => {
+  //     console.log()
+  //     // setFiltered(prev=> ({...prev, link['StatusCode']: []}))
+  //   })
+  // }, [link])
 
   if (!message) return <div className="p-4">Loading...</div>;
 
@@ -71,7 +123,7 @@ const MessageDetail = () => {
           </button>
         </div>
         <div
-          className="lg:flex items-center w-[34%] gap-2 hidden"
+          className="lg:flex items-center w-130 gap-2 hidden"
           onClick={() => navigate("/")}
         >
           <img
@@ -110,7 +162,10 @@ const MessageDetail = () => {
             </div>
 
             <div className="flex items-center space-x-1">
-              <button className="py-3 px-3 rounded-md border cursor-pointer border-gray-300 ">
+              <button
+                className="py-3 px-3 border cursor-pointer border-gray-300 hover:bg-white rounded-md hover:text-black"
+                onClick={handleBack}
+              >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   className="h-4 w-4"
@@ -126,10 +181,13 @@ const MessageDetail = () => {
                   />
                 </svg>
               </button>
-              <button className="py-3 px-3 border border-gray-300 rounded-md hover:bg-slate-700 cursor-pointer">
+              <button
+                className="py-3 px-3 border border-gray-300 hover:bg-white rounded-md hover:text-black cursor-pointer"
+                onClick={handleNxt}
+              >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4"
+                  className="h-4 w-4 "
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -173,10 +231,16 @@ const MessageDetail = () => {
             </div>
 
             <div className="flex gap-2">
-              <div className="border px-3 py-3 hover:text-black hover:bg-white rounded-md cursor-pointer">
+              <div
+                className="border px-3 py-3 hover:text-black hover:bg-white rounded-md cursor-pointer "
+                onClick={handleBack}
+              >
                 <ChevronLeft size={17} className="cursor-pointer" />
               </div>
-              <div className="border px-3 py-3 hover:text-black hover:bg-white rounded-md cursor-pointer">
+              <div
+                className="border px-3 py-3 hover:text-black hover:bg-white rounded-md cursor-pointer"
+                onClick={handleNxt}
+              >
                 <ChevronRight size={17} className="cursor-pointer" />
               </div>
             </div>
@@ -184,10 +248,13 @@ const MessageDetail = () => {
         </div>
       </header>
 
-      <div className="flex ">
-        <main className="px-3">
+      <div className="flex overflow-hidden h-screen">
+        <main
+          className="px-2 lg:px-3 overflow-y-auto "
+          style={{ scrollbarWidth: "none" }}
+        >
           <div
-            className="border mb-2 mt-2 px-3 rounded-md py-2 border-gray-300 lg:flex justify-between w-[98%] hidden cursor-pointer hover:bg-gray-50"
+            className="border mb-2 mt-2 px-3 rounded-md py-2 border-gray-300 lg:flex justify-between w-[] hidden cursor-pointer hover:bg-gray-50"
             onClick={() => navigate("/")}
           >
             <div className="flex gap-3">
@@ -199,17 +266,24 @@ const MessageDetail = () => {
                 Return to Home
               </button>
             </div>
-            <p className="text-gray-600">{message.length}</p>
+            <p className="text-white bg-[#2c3e50] px-2 rounded text-sm flex items-center">
+              {message.length}
+            </p>
           </div>
 
           {/* {API 1} */}
           <div
-            className="py-1 w-[98%] overflow-y-auto border-l border-r border-gray-300 hidden lg:block"
+            className="py-1 w-[100%]  border-l border-r border-gray-300 hidden lg:block "
             style={{ scrollbarWidth: "none" }}
           >
             {message.map((msg, index) => (
               <div
-                className="px-3 py-2 mb-2 border-b border-gray-300 hover:bg-gray-50 cursor-pointer"
+                className={`px-3 py-2 mb-2 border-b border-gray-300  cursor-pointer ${
+                  selectedId === msg.ID
+                    ? "bg-[#2c3e50] text-white"
+                    : "hover:bg-gray-50"
+                }
+                `}
                 key={index}
                 onClick={() => handleClick(msg.ID)}
               >
@@ -270,8 +344,8 @@ const MessageDetail = () => {
         </main>
 
         {/* main content */}
-        <div className="flex gap-20 mt-4">
-          <div className="text-sm">
+        <div className="flex  mt-4 lg:w-[92%] w-full  overflow-y-auto">
+          <div className="text-sm w-full">
             <div className="flex gap-24">
               <p className="mb-2">From</p>
 
@@ -317,9 +391,9 @@ const MessageDetail = () => {
             </div>
             {/* {HTML tabs} */}
 
-            <div className="mt-6">
+            <div className="mt-6 mr-4">
               {/* Tabs */}
-              <div className="flex border-b border-gray-300 space-x-6">
+              <div className="flex border-b border-gray-300 lg:space-x-6">
                 {[
                   "HTML",
                   "HTML Source",
@@ -336,17 +410,279 @@ const MessageDetail = () => {
                       activeTab === tab
                         ? "border-gray-300 border-b text-black font-semibold"
                         : "border-transparent text-gray-500 hover:text-black hover:border-gray-300"
-                    }`}
+                    } ${tab === "HTML Source" ? "hidden sm:block" : "block"}
+                     ${tab === "HTML Check" ? "hidden sm:block" : "block"}
+                    `}
                   >
                     {tab}
                   </button>
                 ))}
               </div>
-              <div className="mt-6 bg-white p-6 rounded-md border border-gray-200 shadow-sm flex justify-center">
+              <div className="mt-6 bg-white  rounded-md flex  duration-200 transition-all ">
                 {activeTab === "HTML" && (
-                  <div className="w-48 text-center border">
-                    <h2 className="text-xl font-semibold mb-2">HTML View</h2>
-                    <div /> {detailedMsg.Text}
+                  <div className="w-150 mx-auto">
+                    {/* <iframe
+                      title="HTML Preview"
+                      className="w-full h-64"
+                      srcDoc={getUpdatedHTMLContent(
+                        detailedMsg.Text,
+                        customCSS
+                      )}
+                      sandbox=""
+                    /> */}
+
+                    <div
+                      dangerouslySetInnerHTML={{ __html: detailedMsg.HTML }}
+                    />
+                  </div>
+                )}
+
+                {activeTab === "HTML Source" && (
+                  <div className="w-190">
+                    <h2 className="text-xl font-semibold mb-2">HTML Source</h2>
+                    <pre className="rounded  text-sm overflow-x-auto whitespace-pre-wrap language-html">
+                      <SyntaxHighlighter
+                        language="html"
+                        style={vs}
+                        customStyle={{
+                          backgroundColor: "#ffffff",
+                          borderRadius: "0.5rem",
+                          border: 0,
+                          fontSize: "0.8rem",
+                          overflowX: "auto",
+                        }}
+                        wrapLongLines
+                      >
+                        {detailedMsg.HTML}
+                      </SyntaxHighlighter>
+                    </pre>
+                  </div>
+                )}
+
+                {activeTab === "Text" && (
+                  <div className="w-190">
+                    <h2 className="text-xl font-semibold mb-2">Text Content</h2>
+                    <pre className="rounded text-sm overflow-x-auto whitespace-pre-wrap">
+                      {detailedMsg.Text}
+                    </pre>
+                  </div>
+                )}
+
+                {activeTab === "Headers" && (
+                  <div className="w-full">
+                    <h2 className="text-xl font-semibold mb-2">
+                      Email Headers
+                    </h2>
+                    <pre className="rounded text-sm overflow-x-auto ">
+                      <table className="w-full hidden sm:block">
+                        <tr className="border-b w-full border-gray-300">
+                          <td className="pr-40 h-15  font-bold">
+                            Content-Type
+                          </td>
+                          <td className="text-gray-500 w-full ">
+                            text/html; charset="utf-8"
+                          </td>
+                        </tr>
+
+                        <tr className="border-b border-gray-300">
+                          <td className="w-70 h-15 font-bold">From</td>
+                          <td className="text-gray-500">
+                            {detailedMsg.From.Name}
+                          </td>
+                        </tr>
+                        <tr className="border-b border-gray-300">
+                          <td className="w-70 h-15 font-bold">Message-Id</td>
+                          <td className="text-gray-500">
+                            {detailedMsg.MessageID}
+                          </td>
+                        </tr>
+                        <tr className="border-b  border-gray-300">
+                          <td className="w-70 h-15 font-bold">Mime-Version</td>
+                          <td className="text-gray-500">
+                            {detailedMsg.Version || "1.0"}
+                          </td>
+                        </tr>
+                        <tr className="border-b border-gray-300">
+                          <td className="w-70 h-15 font-bold">Received</td>
+                          <td className="text-gray-500">
+                            {detailedMsg.To.map((det, i) => (
+                              <div>
+                                <p>{det.Address}</p>
+                                <p className="mb-1">
+                                  {new Date(
+                                    detailedMsg.Date
+                                  ).toLocaleDateString("en-US", {
+                                    weekday: "long",
+                                    year: "numeric",
+                                    month: "long",
+                                    day: "numeric",
+                                  })}
+                                </p>
+                              </div>
+                            ))}
+                          </td>
+                        </tr>
+                        <tr className="border-b border-gray-300">
+                          <td className="w-70 h-15 font-bold">Return-Path</td>
+                          <td className="text-gray-500">
+                            {detailedMsg.ReturnPath}
+                          </td>
+                        </tr>
+                        <tr className="border-b border-gray-300">
+                          <td className="w-70 h-15 font-bold">Subject</td>
+                          <td className="text-gray-500">
+                            {detailedMsg.Subject}
+                          </td>
+                        </tr>
+                        <tr className="border-b border-gray-300">
+                          <td className="w-70 h-15 font-bold">To</td>
+                          <td className="text-gray-500">
+                            {detailedMsg.To.map((det, i) => (
+                              <div>
+                                <p>{det.Address}</p>
+                              </div>
+                            ))}
+                          </td>
+                        </tr>
+                      </table>
+
+                      <div>
+                        <div className="w-full sm:hidden block">
+                          <div className="border-b w-full border-gray-300">
+                            <p className="w-70 h-10 mt-4  font-bold">
+                              Content-Type
+                            </p>
+                            <p className="text-gray-500 ">
+                              text/html; charset="utf-8"
+                            </p>
+                          </div>
+
+                          <div className="border-b border-gray-300">
+                            <p className="w-70 h-10 mt-4 font-bold">From</p>
+                            <p className="text-gray-500">
+                              {detailedMsg.From.Name}
+                            </p>
+                          </div>
+                          <div className="border-b border-gray-300">
+                            <p className="w-70 h-10 mt-4 font-bold">
+                              Message-Id
+                            </p>
+                            <p className="text-gray-500">
+                              {detailedMsg.MessageID}
+                            </p>
+                          </div>
+                          <div className="border-b  border-gray-300">
+                            <p className="w-70 h-10 mt-4 font-bold">
+                              Mime-Version
+                            </p>
+                            <p className="text-gray-500">
+                              {detailedMsg.Version || "1.0"}
+                            </p>
+                          </div>
+                          <div className="border-b border-gray-300">
+                            <p className="w-70 h-10 mt-4 font-bold">Received</p>
+                            <p className="text-gray-500">
+                              {detailedMsg.To.map((det, i) => (
+                                <div>
+                                  <p>{det.Address}</p>
+                                  <p className="mb-1">
+                                    {new Date(
+                                      detailedMsg.Date
+                                    ).toLocaleDateString("en-US", {
+                                      weekday: "long",
+                                      year: "numeric",
+                                      month: "long",
+                                      day: "numeric",
+                                    })}
+                                  </p>
+                                </div>
+                              ))}
+                            </p>
+                          </div>
+                          <div className="border-b border-gray-300">
+                            <p className="w-70 h-10 mt-4 font-bold">
+                              Return-Path
+                            </p>
+                            <p className="text-gray-500">
+                              {detailedMsg.ReturnPath}
+                            </p>
+                          </div>
+                          <div className="border-b border-gray-300">
+                            <p className="w-70 h-10 mt-4 font-bold">Subject</p>
+                            <p className="text-gray-500">
+                              {detailedMsg.Subject}
+                            </p>
+                          </div>
+                          <div className="border-b border-gray-300">
+                            <p className="w-70 h-10 mt-4 font-bold">To</p>
+                            <p className="text-gray-500">
+                              {detailedMsg.To.map((det, i) => (
+                                <div>
+                                  <p>{det.Address}</p>
+                                </div>
+                              ))}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </pre>
+                  </div>
+                )}
+
+                {activeTab === "Raw" && (
+                  <div>
+                    <h2 className="text-xl font-semibold mb-2">Raw JSON</h2>
+                    <pre className=" rounded text-sm overflow-x-auto whitespace-pre-wrap">
+                      {JSON.stringify(detailedMsg, null, 1)}
+                    </pre>
+                  </div>
+                )}
+
+                {activeTab === "Link Check" && (
+                  <div className="w-full">
+                    <h2 className="text-xl font-semibold mb-2">
+                      Scanned {link.Links.length} links
+                    </h2>
+                    <div className="w-full">
+                      {link.Links.map((link, index) => (
+                        <div
+                          key={index}
+                          className="border border-gray-300 my-2 rounded w-full "
+                        >
+                          <div>
+                            <div className="flex gap-4 px-3 py-2 bg-gray-200">
+                              <div className="text-2xl text-red-500">
+                                Status {link.StatusCode}
+                              </div>
+                              <div className="text-2xl">
+                                ({link.Status || "No message"})
+                              </div>
+                            </div>
+                            <div className="px-3 text-gray-700 py-2 text-lg">
+                              <div>
+                                {/* {link} */}
+                                {/* {link.filter((item) => {
+                                      console.log("link",link)
+                                      return (
+                                        item.StatusCode === 200 ||
+                                        item.StatusCode === "200"
+                                      );
+                                    })} */}
+                                    {/* // .map((item, index) => {
+                                    //   return (
+                                    //     <div key={index}>
+                                    //       <div>{item.URL}</div>
+                                    //     </div>
+                                    //   );
+                                    // })} */}
+                              </div>
+
+                              {link.URL}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
