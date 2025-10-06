@@ -37,6 +37,16 @@ const Header = () => {
     fetchMessages();
   }, []);
 
+  const handleDelete = async () => {
+    try {
+      await axios.delete("/api/v1/messages");
+
+      console.log("Deleted successfully");
+    } catch (err) {
+      console.error("Error Deleting:", err);
+    }
+  };
+
   const filteredMailbox = messages.filter((mail) =>
     mail.Subject.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -181,7 +191,7 @@ const Header = () => {
 
       {/* Sidebar and Main */}
       <div className="flex px-3 gap-6 overflow-hidden ">
-        <div className="hidden md:flex lg:flex-col lg:w-74 bg-white justify-between mt-2 relative">
+        <div className="hidden md:flex lg:flex-col lg:w-74 bg-white justify-between mt-2 relative h-screen">
           <div>
             <div className="bg-[#2c3e50] text-white flex justify-between items-center px-3 py-2 rounded-t-md">
               <span className="flex items-center space-x-2">
@@ -198,12 +208,15 @@ const Header = () => {
                 <Eye className="w-4 h-4 mr-2 text-gray-600" />
                 Mark all read
               </li>
-              <li className="flex items-center px-3 py-2 hover:bg-gray-100 cursor-pointer">
+              <li
+                className="flex items-center px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                onClick={() => handleDelete()}
+              >
                 <Trash2 className="w-4 h-4 mr-2 text-red-600" />
                 Delete all
               </li>
             </ul>
-            <div className="mt-auto w-full absolute bottom-0">
+            <div className="mt-auto w-full absolute bottom-15">
               <div className="flex items-center justify-between gap-2 px-3 py-2">
                 <button className="flex items-center space-x-2 text-sm text-gray-600 hover:text-slate-800">
                   <Info size={16} /> <span>About</span>
@@ -238,7 +251,7 @@ const Header = () => {
               </div>
 
               <div className="ml-3 mr-3 rounded-md border border-gray-300 mt-5">
-                <div className="bg-[#2c3e50] rounded-t-md  text-white flex justify-between items-center px-3 py-2">
+                <div className="bg-[#2c3e50] rounded-t-md  text-white flex justify-between items-center px-3 py-2 ">
                   <span className="flex items-center space-x-2">
                     <Mail className="w-5 h-5" />
                     <span>Inbox</span>

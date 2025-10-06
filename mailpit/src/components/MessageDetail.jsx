@@ -9,9 +9,13 @@ import {
   CornerDownLeft,
   ChevronLeft,
   ChevronRight,
+  Smartphone,
+  Tablet,
+  Laptop,
 } from "lucide-react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vs } from "react-syntax-highlighter/dist/esm/styles/prism";
+import Htmlcheck from "./Htmlcheck";
 
 const MessageDetail = (msg) => {
   const { id } = useParams();
@@ -22,6 +26,8 @@ const MessageDetail = (msg) => {
   const [selectedId, setSelectedId] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [link, setLink] = useState([]);
+  console.log("msg", msg);
+  console.log("selectedid", selectedId);
 
   // https://znginx.perisync.work/5pquFobQ/api/v1/messages/${id}
   // https://mailpit.perisync.work/api/v1/message/HKLiqPzb2Nj5p7eP3ZAM8G/link-check
@@ -45,7 +51,7 @@ const MessageDetail = (msg) => {
       try {
         const res = await axios.get(`/api/v1/message/${id}`);
         setDetailedMsg(res.data || "no");
-
+        setSelectedId(id);
         console.log(res.data);
       } catch (err) {
         console.error("Error fetching message:", err);
@@ -69,6 +75,33 @@ const MessageDetail = (msg) => {
 
     fetchLink();
   }, [id]);
+
+  // https://mailpit.perisync.work/api/v1/messages
+
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete("/api/v1/messages", {
+        IDs: [id],
+      });
+
+      console.log("Deleted successfully");
+    } catch (err) {
+      console.error("Error Deleting:", err);
+    }
+  };
+
+  const handleRead = async (id) => {
+    try {
+      const res = await axios.put("/api/v1/messages", {
+        IDs: [id],
+        Read: false,
+      });
+      navigate("/");
+      console.log("readID", id);
+    } catch (err) {
+      console.error("Error fetching message:", err);
+    }
+  };
 
   const handleClick = (id) => {
     setSelectedId(id);
@@ -100,7 +133,17 @@ const MessageDetail = (msg) => {
   };
   console.log(link);
 
-  // const [filtered, setFiltered] = useState({})  
+  const handleDownload = () => {
+    const pdfUrl = "Sample.pdf";
+    const link = document.createElement("a");
+    link.href = pdfUrl;
+    link.download = "your file name.eml";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // const [filtered, setFiltered] = useState({})
   // useEffect(() => {
   //   link?.Links.foreach((link, idx) => {
   //     console.log()
@@ -138,22 +181,31 @@ const MessageDetail = (msg) => {
 
         <div className="flex justify-between w-full items-center space-x-4">
           <div className="flex gap-3">
-            <div className="relative px-2 py-2 border rounded-md hover:text-black hover:bg-white cursor-pointer duration-300 transition-all flex-shrink-0">
-              <EyeOff size={17} className="absolute  top-3 left-2" />
-              <button className=" bg-transparent border-white ml-7 cursor-pointer">
+            <div
+              className="relative px-2 py-2 border rounded-md hover:text-black hover:bg-white cursor-pointer duration-300 transition-all flex-shrink-0"
+              onClick={() => handleRead(selectedId)}
+            >
+              <EyeOff size={17} className="absolute top-3 left-2" />
+              <button className="bg-transparent border-white ml-7 cursor-pointer">
                 Mark unread
               </button>
             </div>
 
-            <div className="relative px-2 py-2 border rounded-md hover:text-black hover:bg-white cursor-pointer duration-300 transition-all">
+            <div
+              className="relative px-2 py-2 border rounded-md hover:text-black hover:bg-white cursor-pointer duration-300 transition-all"
+              onClick={() => handleDelete(selectedId)}
+            >
               <Trash size={17} className="absolute top-3 left-2" />
-              <button className=" bg-transparent   border-white ml-6 cursor-pointer transition duration-300">
+              <button className=" bg-transparent   border-white ml-6 cursor-pointer">
                 Delete
               </button>
             </div>
           </div>
           <div className="flex gap-3">
-            <div className="relative flex px-2 py-2 border rounded-md hover:text-black hover:bg-white cursor-pointer duration-300 transition-all">
+            <div
+              className="relative flex px-2 py-2 border rounded-md hover:text-black hover:bg-white cursor-pointer duration-300 transition-all"
+              onClick={handleDownload}
+            >
               <FileDown size={17} className="absolute top-3 left-2" />
               <button className="cursor-pointer bg-transparent  border-white  ml-6 hover:text-gray-800 transition duration-300">
                 Download
@@ -254,7 +306,7 @@ const MessageDetail = (msg) => {
           style={{ scrollbarWidth: "none" }}
         >
           <div
-            className="border mb-2 mt-2 px-3 rounded-md py-2 border-gray-300 lg:flex justify-between w-[] hidden cursor-pointer hover:bg-gray-50"
+            className="border mb-2 mt-2 px-3 rounded-md py-2 border-gray-300 lg:flex justify-between  hidden cursor-pointer hover:bg-gray-50"
             onClick={() => navigate("/")}
           >
             <div className="flex gap-3">
@@ -278,7 +330,7 @@ const MessageDetail = (msg) => {
           >
             {message.map((msg, index) => (
               <div
-                className={`px-3 py-2 mb-2 border-b border-gray-300  cursor-pointer ${
+                className={`px-3 py-4 border-b  border-gray-300  cursor-pointer ${
                   selectedId === msg.ID
                     ? "bg-[#2c3e50] text-white"
                     : "hover:bg-gray-50"
@@ -393,7 +445,7 @@ const MessageDetail = (msg) => {
 
             <div className="mt-6 mr-4">
               {/* Tabs */}
-              <div className="flex border-b border-gray-300 lg:space-x-6">
+              <div className="flex border-b border-gray-300  relative ">
                 {[
                   "HTML",
                   "HTML Source",
@@ -417,6 +469,14 @@ const MessageDetail = (msg) => {
                     {tab}
                   </button>
                 ))}
+                <div className="absolute right-0 top-2 lg:flex gap-5 hidden">
+                  <Smartphone
+                    className="text-gray-500 cursor-pointer"
+                    size={18}
+                  />
+                  <Tablet className="text-gray-500 cursor-pointer" size={18} />
+                  <Laptop className="text-gray-500 cursor-pointer" size={22} />
+                </div>
               </div>
               <div className="mt-6 bg-white  rounded-md flex  duration-200 transition-all ">
                 {activeTab === "HTML" && (
@@ -668,7 +728,7 @@ const MessageDetail = (msg) => {
                                         item.StatusCode === "200"
                                       );
                                     })} */}
-                                    {/* // .map((item, index) => {
+                                {/* // .map((item, index) => {
                                     //   return (
                                     //     <div key={index}>
                                     //       <div>{item.URL}</div>
@@ -683,6 +743,14 @@ const MessageDetail = (msg) => {
                         </div>
                       ))}
                     </div>
+                  </div>
+                )}
+
+                {activeTab === "HTML Check" && (
+                  <div className="w-full">
+                    <Htmlcheck
+                      selectedId={selectedId}
+                    />
                   </div>
                 )}
               </div>
