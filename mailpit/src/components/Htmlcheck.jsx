@@ -2,11 +2,19 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Chart from "react-apexcharts";
 import MultiProgress from "react-multi-progress";
-import { SquareArrowOutUpRight } from "lucide-react";
+import { SquareArrowOutUpRight, Info } from "lucide-react";
+import HelpBtn from "./HelpBtn";
 
 const Htmlcheck = ({ selectedId }) => {
   const [htmlcheck, setHtmlCheck] = useState({});
   const [openIndex, setOpenIndex] = useState(null);
+  const [helpModel, setHelpModel] = useState(null);
+  const [selectedPlatforms, setSelectedPlatforms] = useState([]);
+  const [platforms, setPlatforms] = useState([]);
+
+  const openModel = () => {
+    setHelpModel(!helpModel);
+  };
 
   useEffect(() => {
     const fetchHtml = async () => {
@@ -23,11 +31,11 @@ const Htmlcheck = ({ selectedId }) => {
     }
   }, [selectedId]);
 
-  const warningCount = htmlcheck.Total?.Supported || 0;
+  const supportCount = htmlcheck.Total?.Supported || 0;
   const partialCount = htmlcheck.Total?.Partial || 0;
   const unSupportedCount = htmlcheck.Total?.Unsupported || 0;
 
-  const series = [warningCount, partialCount, unSupportedCount];
+  const series = [supportCount, partialCount, unSupportedCount];
   const totalCount = series.reduce((acc, val) => acc + val, 0);
 
   const options = {
@@ -82,10 +90,33 @@ const Htmlcheck = ({ selectedId }) => {
     ],
   };
 
+  console.log("openind", openIndex);
+
   const toggleAccordion = (index) => {
     setOpenIndex((prev) => (prev === index ? null : index));
   };
 
+  const handlePlatformToggle = (platform) => {
+    setSelectedPlatforms((prev) =>
+      prev.includes(platform)
+        ? prev.filter((p) => p !== platform)
+        : [...prev, platform]
+    );
+  };
+
+  useEffect(() => {
+    if (Array.isArray(htmlcheck?.Warnings)) {
+      const extractedPlatforms = htmlcheck.Warnings.flatMap((item) =>
+        Array.isArray(item.Results)
+          ? item.Results.map((result) => result.Platform)
+          : []
+      );
+      setPlatforms(extractedPlatforms);
+    }
+  }, [htmlcheck]);
+
+  console.log("selectedplat", selectedPlatforms);
+  console.log("resultplatforms", platforms);
   return (
     <div>
       <div className="lg:flex justify-around">
@@ -97,9 +128,23 @@ const Htmlcheck = ({ selectedId }) => {
             Calculated from {htmlcheck?.Total?.Tests} tests
           </div>
           <div className="text-center">
-            <button className="border px-3 py-1 rounded-sm mt-3 text-lg text-gray-600">
-              Help
-            </button>
+            <div className="relative">
+              <button
+                className="border cursor-pointer mx-auto px-3 flex gap-2 py-1 rounded-sm mt-3 text-lg text-gray-600 hover:bg-gray-800 hover:text-white"
+                onClick={() => openModel()}
+              >
+                {" "}
+                <Info />
+                Help
+              </button>
+            </div>
+            <div>
+              {helpModel && (
+                <div>
+                  <HelpBtn helpModel={helpModel} setHelpModel={setHelpModel} />{" "}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -110,7 +155,12 @@ const Htmlcheck = ({ selectedId }) => {
               Object.entries(htmlcheck?.Platforms).map(([platform]) => (
                 <div key={platform} className="text-lg">
                   <label className="inline-flex items-center cursor-pointer">
-                    <input type="checkbox" className="sr-only peer" />
+                    <input
+                      type="checkbox"
+                      checked={selectedPlatforms.includes(platform)}
+                      onChange={() => handlePlatformToggle(platform)}
+                      className="sr-only peer"
+                    />
                     <div className="w-9 h-5 mr-3 bg-gray-300 rounded-full peer-checked:bg-black relative transition-colors">
                       <div className="absolute left-1 top-1 w-3 h-3 bg-white rounded-full transition-transform peer-checked:translate-x-4"></div>
                     </div>
@@ -121,11 +171,22 @@ const Htmlcheck = ({ selectedId }) => {
             ) : (
               <p>No platforms available</p>
             )}
+            {/* {Array.isArray(htmlcheck?.Warnings) &&
+              htmlcheck.Warnings.map((item, ind) => (
+                <div key={ind}>
+                  {Array.isArray(item.Results) &&
+                    item.Results.map((result, idx) => (
+                      <div key={idx} className="flex items-center gap-2 w-64">
+                        <span>{result.Platform}</span>
+                      </div>
+                    ))}
+                </div>
+              ))} */}
           </div>
         </div>
       </div>
 
-      <div className="mt-4">
+      <div className="mt-12">
         {htmlcheck.Warnings?.length > 0 ? (
           <div>
             <h2 className="text-xl font-semibold">
@@ -145,8 +206,11 @@ const Htmlcheck = ({ selectedId }) => {
                       <span className="ml-3 text-white bg-[#2c3e50] px-2 py-0.5 rounded-sm text-sm">
                         {item.Category}
                       </span>
+                      <span className="ml-3 bg-gray-100 px-2 py-0.5 rounded-sm text-xs font-semibold">
+                        x{item.Score.Found}
+                      </span>
                     </div>
-                    <div className="w-[60%] items-center flex px-3">
+                    <div className="md:w-[60%] mt-2 md:mt-0 items-center flex px-3">
                       <MultiProgress
                         elements={[
                           {
@@ -185,15 +249,26 @@ const Htmlcheck = ({ selectedId }) => {
                         </p>
                         <p>
                           {" "}
-                          <ul className="list-disc pl-5">
-                            {Array.isArray(item.Results) &&
-                              item.Results.map((result, idx) => (
-                                <li key={idx}>
-                                  {result.Name} ({result.Platform},{" "}
-                                  {result.Family})
-                                </li>
-                              ))}
-                          </ul>
+                          <p className="pl-5 mt-2">
+                            <div className="flex flex-wrap gap-x-8 gap-y-2">
+                              {Array.isArray(item.Results) &&
+                                item.Results.map((result, idx) => (
+                                  <div
+                                    key={idx}
+                                    className="flex items-center gap-2 w-64"
+                                  >
+                                    <span
+                                      className={`w-3 h-3 rounded-full ${
+                                        result.Support === "yes"
+                                          ? "bg-red-600"
+                                          : "bg-yellow-500"
+                                      }`}
+                                    ></span>
+                                    <span>{result.Name}</span>
+                                  </div>
+                                ))}
+                            </div>
+                          </p>
                         </p>
                         <p className="font-semibold text-lg">Notes:</p>
                         <p>

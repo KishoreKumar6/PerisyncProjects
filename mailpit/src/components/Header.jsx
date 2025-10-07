@@ -17,25 +17,29 @@ const Header = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [pageSize, setPageSize] = useState(50);
+  const [currentPage, setCurrentPage] = useState(1);
 
   // https://znginx.perisync.work/5pquFobQ/api/v1/messages
 
   // Fetch messages
-  useEffect(() => {
-    const fetchMessages = async () => {
-      try {
-        const res = await axios.get("/api/v1/messages", {
-          params: { limit: 50 },
-        });
-        setMessages(res.data.messages || []);
-        console.log(res.data.messages);
-      } catch (err) {
-        console.error("Error fetching messages:", err);
-      }
-    };
 
+  const fetchMessages = async () => {
+    try {
+      const res = await axios.get("/api/v1/messages", {
+        params: {
+          limit: pageSize,
+        },
+      });
+      setMessages(res.data.messages || []);
+    } catch (err) {
+      console.error("Error fetching messages:", err);
+    }
+  };
+
+  useEffect(() => {
     fetchMessages();
-  }, []);
+  }, [pageSize, currentPage]);
 
   const handleDelete = async () => {
     try {
@@ -83,10 +87,17 @@ const Header = () => {
         </div>
 
         <div className="md:flex items-center space-x-2 hidden">
-          <select className="bg-white text-slate-800 px-3 text-sm py-2 rounded-sm focus:outline-none ">
-            <option>50</option>
-            <option>100</option>
-            <option>200</option>
+          <select
+            className="bg-white text-slate-800 px-3 text-sm py-2 rounded-sm focus:outline-none cursor-pointer"
+            value={pageSize}
+            onChange={(e) => {
+              setPageSize(Number(e.target.value));
+              setCurrentPage(1);
+            }}
+          >
+            <option value={50}>50</option>
+            <option value={100}>100</option>
+            <option value={200}>200</option>
           </select>
           <span className="text-sm">1-50 of {messages.length}</span>
 

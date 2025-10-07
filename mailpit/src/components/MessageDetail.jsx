@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Smartphone,
   Tablet,
+  Eye,
   Laptop,
 } from "lucide-react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
@@ -26,6 +27,9 @@ const MessageDetail = (msg) => {
   const [selectedId, setSelectedId] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [link, setLink] = useState([]);
+  const [previewMode, setPreviewMode] = useState("laptop");
+  const [isRead, setIsRead] = useState("");
+
   console.log("msg", msg);
   console.log("selectedid", selectedId);
 
@@ -83,6 +87,8 @@ const MessageDetail = (msg) => {
       await axios.delete("/api/v1/messages", {
         IDs: [id],
       });
+      let notDeletedMail = message.messages.filter((m) => m.ID === id);
+      setMessage((prev) => ({ ...prev, messages: notDeletedMail }));
 
       console.log("Deleted successfully");
     } catch (err) {
@@ -90,16 +96,16 @@ const MessageDetail = (msg) => {
     }
   };
 
-  const handleRead = async (id) => {
+  const handleToggleRead = async () => {
     try {
-      const res = await axios.put("/api/v1/messages", {
-        IDs: [id],
-        Read: false,
+      await axios.put("/api/v1/messages", {
+        IDs: [selectedId],
+        Read: !isRead,
       });
-      navigate("/");
-      console.log("readID", id);
+      setIsRead(!isRead);
+      console.log("Toggled read state for ID:", selectedId);
     } catch (err) {
-      console.error("Error fetching message:", err);
+      console.error("Error updating message:", err);
     }
   };
 
@@ -183,17 +189,24 @@ const MessageDetail = (msg) => {
           <div className="flex gap-3">
             <div
               className="relative px-2 py-2 border rounded-md hover:text-black hover:bg-white cursor-pointer duration-300 transition-all flex-shrink-0"
-              onClick={() => handleRead(selectedId)}
+              onClick={handleToggleRead}
             >
-              <EyeOff size={17} className="absolute top-3 left-2" />
+              {isRead ? (
+                <Eye size={17} className="absolute top-3 left-2" />
+              ) : (
+                <EyeOff size={17} className="absolute top-3 left-2" />
+              )}
               <button className="bg-transparent border-white ml-7 cursor-pointer">
-                Mark unread
+                {isRead ? "Mark unread" : "Mark read"}
               </button>
             </div>
 
             <div
               className="relative px-2 py-2 border rounded-md hover:text-black hover:bg-white cursor-pointer duration-300 transition-all"
-              onClick={() => handleDelete(selectedId)}
+              onClick={() => {
+                handleDelete(selectedId);
+                navigate("/");
+              }}
             >
               <Trash size={17} className="absolute top-3 left-2" />
               <button className=" bg-transparent   border-white ml-6 cursor-pointer">
@@ -306,7 +319,7 @@ const MessageDetail = (msg) => {
           style={{ scrollbarWidth: "none" }}
         >
           <div
-            className="border mb-2 mt-2 px-3 rounded-md py-2 border-gray-300 lg:flex justify-between  hidden cursor-pointer hover:bg-gray-50"
+            className="border mb-2 mt-2 px-3 rounded-md py-2 border-gray-300 lg:flex justify-between hidden cursor-pointer hover:bg-gray-50"
             onClick={() => navigate("/")}
           >
             <div className="flex gap-3">
@@ -396,15 +409,15 @@ const MessageDetail = (msg) => {
         </main>
 
         {/* main content */}
-        <div className="flex  mt-4 lg:w-[92%] w-full  overflow-y-auto">
+        <div className="flex  mt-4 lg:w-[89%] w-full  overflow-y-auto">
           <div className="text-sm w-full">
             <div className="flex gap-24">
-              <p className="mb-2">From</p>
+              <p className="mb-1">From</p>
 
               <h3 className="mb-1">{detailedMsg.From?.Name || "Unknown"}</h3>
             </div>
             <div className="flex  gap-28">
-              <p className="mb-2">To</p>
+              <p className="mb-1">To</p>
 
               {detailedMsg?.To?.map((det, i) => (
                 <div key={i}>
@@ -413,17 +426,17 @@ const MessageDetail = (msg) => {
               ))}
             </div>
             <div className="flex  gap-13">
-              <p className="mb-2">Return-Path</p>
+              <p className="mb-1">Return-Path</p>
 
               <p className="mb-1">{detailedMsg.ReturnPath}</p>
             </div>
             <div className="flex  gap-20">
-              <p className="mb-2">Subject</p>
+              <p className="mb-1">Subject</p>
 
               <p className="font-bold text-lg mb-1">{detailedMsg.Subject}</p>
             </div>
             <div className="flex  gap-24">
-              <p className="mb-2">Date</p>
+              <p className="mb-1">Date</p>
               <p className="mb-1">
                 {new Date(detailedMsg.Date).toLocaleDateString("en-US", {
                   weekday: "long",
@@ -435,7 +448,7 @@ const MessageDetail = (msg) => {
             </div>
 
             <div className="flex  gap-25">
-              <p className="mb-2">Tags</p>
+              <p className="mb-1">Tags</p>
 
               <p className="text-gray-400">
                 {detailedMsg.Tag || "Add tags..."}
@@ -443,39 +456,100 @@ const MessageDetail = (msg) => {
             </div>
             {/* {HTML tabs} */}
 
-            <div className="mt-6 mr-4">
+            <div className="mt-4 mr-4">
               {/* Tabs */}
               <div className="flex border-b border-gray-300  relative ">
-                {[
-                  "HTML",
-                  "HTML Source",
-                  "Text",
-                  "Headers",
-                  "Raw",
-                  "HTML Check",
-                  "Link Check",
-                ].map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={`py-2 px-4 -mb-[1px] font-medium text-md border rounded-t-md transition-all cursor-pointer duration-200 ${
-                      activeTab === tab
-                        ? "border-gray-300 border-b text-black font-semibold"
-                        : "border-transparent text-gray-500 hover:text-black hover:border-gray-300"
-                    } ${tab === "HTML Source" ? "hidden sm:block" : "block"}
-                     ${tab === "HTML Check" ? "hidden sm:block" : "block"}
-                    `}
+                {["HTML", "HTML Source", "Text", "Headers", "Raw"].map(
+                  (tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setActiveTab(tab)}
+                      className={`py-2 md:px-4 text-md px-2 -mb-[1px] font-medium text-md border rounded-t-md transition-all cursor-pointer duration-200 ${
+                        activeTab === tab
+                          ? "border-gray-300 border-b text-black font-semibold"
+                          : "border-transparent text-gray-500 hover:text-black hover:border-gray-300"
+                      } ${tab === "HTML Source" ? "hidden sm:block" : "block"}`}
+                    >
+                      {tab}
+                    </button>
+                  )
+                )}
+
+                {/*  small screens */}
+                <div className="block sm:hidden ml-2">
+                  <select
+                    value={
+                      activeTab === "HTML Check" || activeTab === "Link Check"
+                        ? activeTab
+                        : ""
+                    }
+                    onChange={(e) => setActiveTab(e.target.value)}
+                    className="py-3 px-2 border-gray-300 rounded-md text-gray-700 text-md focus:outline-none cursor-pointer"
                   >
-                    {tab}
-                  </button>
-                ))}
+                    <option value="HTML Check">HTML Check</option>
+                    <option value="Link Check">Link Check</option>
+                  </select>
+                </div>
+
+                {/*  Normal one */}
+                <div className="hidden sm:flex">
+                  {["HTML Check", "Link Check"].map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setActiveTab(tab)}
+                      className={`py-2 px-4 -mb-[1px] font-medium text-md border rounded-t-md transition-all cursor-pointer duration-200 ${
+                        activeTab === tab
+                          ? "border-gray-300 border-b text-black font-semibold"
+                          : "border-transparent text-gray-500 hover:text-black hover:border-gray-300"
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  ))}
+                </div>
+
                 <div className="absolute right-0 top-2 lg:flex gap-5 hidden">
-                  <Smartphone
-                    className="text-gray-500 cursor-pointer"
-                    size={18}
-                  />
-                  <Tablet className="text-gray-500 cursor-pointer" size={18} />
-                  <Laptop className="text-gray-500 cursor-pointer" size={22} />
+                  <div
+                    className={`text-gray-500 cursor-pointer ${
+                      previewMode === "mobile"
+                        ? "border rounded-sm px-1 py-1 -translate-y-1.5"
+                        : ""
+                    }`}
+                  >
+                    <Smartphone
+                      className={`text-gray-500 cursor-pointer ${
+                        previewMode === "mobile" ? "" : ""
+                      }`}
+                      size={18}
+                      onClick={() => setPreviewMode("mobile")}
+                    />
+                  </div>
+                  <div
+                    className={`text-gray-500 cursor-pointer ${
+                      previewMode === "tablet"
+                        ? "border rounded-sm px-1 py-1 -translate-y-1.5"
+                        : ""
+                    }`}
+                  >
+                    <Tablet
+                      className="text-gray-500 cursor-pointer"
+                      size={18}
+                      onClick={() => setPreviewMode("tablet")}
+                    />
+                  </div>
+                  <div
+                    className={`text-gray-500 cursor-pointer -translate-y-0.5  ${
+                      previewMode === "laptop"
+                        ? "border rounded-sm px-1 py-1 -translate-y-1.5"
+                        : ""
+                    }`}
+                  >
+                    <Laptop
+                      className="text-gray-500 cursor-pointer"
+                      size={22}
+                      onClick={() => setPreviewMode("laptop")}
+                    />
+                  </div>
                 </div>
               </div>
               <div className="mt-6 bg-white  rounded-md flex  duration-200 transition-all ">
@@ -491,9 +565,20 @@ const MessageDetail = (msg) => {
                       sandbox=""
                     /> */}
 
-                    <div
-                      dangerouslySetInnerHTML={{ __html: detailedMsg.HTML }}
-                    />
+                    <div className="w-[120%] h-175 flex justify-center overflow-hidden">
+                      <div
+                        className={`bg-white px-8 transition-all duration-500  ${
+                          previewMode === "mobile"
+                            ? "w-[360px] rounded-4xl border-t-50 overflow-y-auto border-b-75 border-10 " // mobile width
+                            : previewMode === "tablet"
+                            ? "w-[760px] rounded-4xl border-t-50 overflow-y-auto border-b-70 border-10" // tablet width
+                            : "w-full" // laptop width
+                        }
+                      `}
+                        dangerouslySetInnerHTML={{ __html: detailedMsg.HTML }}
+                      />
+                      <div className=""></div>
+                    </div>
                   </div>
                 )}
 
@@ -747,10 +832,8 @@ const MessageDetail = (msg) => {
                 )}
 
                 {activeTab === "HTML Check" && (
-                  <div className="w-full">
-                    <Htmlcheck
-                      selectedId={selectedId}
-                    />
+                  <div className="w-full ">
+                    <Htmlcheck selectedId={selectedId} />
                   </div>
                 )}
               </div>
