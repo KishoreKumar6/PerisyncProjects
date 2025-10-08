@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
@@ -13,6 +13,7 @@ import {
   Tablet,
   Eye,
   Laptop,
+  X,
 } from "lucide-react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vs } from "react-syntax-highlighter/dist/esm/styles/prism";
@@ -29,6 +30,9 @@ const MessageDetail = (msg) => {
   const [link, setLink] = useState([]);
   const [previewMode, setPreviewMode] = useState("laptop");
   const [isRead, setIsRead] = useState("");
+  const [tags, setTags] = useState([]);
+  const [newTag, setNewTag] = useState("");
+  const [tagsFull, setTagsfull] = useState([]);
 
   console.log("msg", msg);
   console.log("selectedid", selectedId);
@@ -148,6 +152,57 @@ const MessageDetail = (msg) => {
     link.click();
     document.body.removeChild(link);
   };
+
+  const handleAddTag = async (e) => {
+    if (e.key === "Enter" && newTag.trim() !== "") {
+      const tagValue = newTag.trim();
+      try {
+        await axios.put(`/api/v1/tags`, {
+          IDs: [selectedId],
+          Tags: [tagValue],
+        });
+        setTags((prev) => [...prev, tagValue]);
+        setNewTag("");
+      } catch (err) {
+        console.error("Error adding tag:", err);
+      }
+    }
+  };
+
+  const handleRemoveTag = async (tagToRemove) => {
+    try {
+      await axios.put(`/api/v1/tags`, {
+        IDs: [selectedId],
+        Tags: [tagToRemove],
+      });
+
+      setDetailedMsg((prev) => {
+        const updatedTags = (prev.Tags || []).filter(
+          (tag) => tag !== tagToRemove
+        );
+        return {
+          ...prev,
+          Tags: updatedTags.length > 0 ? updatedTags : [],
+        };
+      });
+    } catch (err) {
+      console.error("Error removing tag:", err);
+    }
+  };
+
+  useEffect(() => {
+    const fetchTags = async () => {
+      try {
+        const response = await axios.get(`/api/v1/tags`);
+        setTagsfull(response.data);
+      } catch (err) {
+        console.error("Error fetching tags:", err);
+      }
+    };
+    fetchTags();
+  }, [id]);
+  console.log("tags", tags);
+  console.log("fulltags", tagsFull);
 
   // const [filtered, setFiltered] = useState({})
   // useEffect(() => {
@@ -402,6 +457,15 @@ const MessageDetail = (msg) => {
                   >
                     {msg.Subject}
                   </p>
+                  <label
+                    className={` w-[17%] rounded bg-yellow-800 px-2 ${
+                      String(msg.Read) === "false"
+                        ? "font-bold text-xs"
+                        : "text-gray-400 font-semibold text-xs"
+                    } clamp-1`}
+                  >
+                    {msg.Tags[0]}
+                  </label>
                 </div>
               </div>
             ))}
@@ -437,23 +501,46 @@ const MessageDetail = (msg) => {
             </div>
             <div className="flex  gap-24">
               <p className="mb-1">Date</p>
-              <p className="mb-1">
-                {new Date(detailedMsg.Date).toLocaleDateString("en-US", {
+              <p className="mb-1 flex">
+                {new Date(detailedMsg.Date).toLocaleString("en-US", {
                   weekday: "long",
                   year: "numeric",
                   month: "long",
                   day: "numeric",
+                  hour: "numeric",
+                  minute: "numeric",
+                  hour12: true,
                 })}
+                <div className="ml-4">
+                  ({(detailedMsg.Size / 1024).toFixed(1)} KB)
+                </div>
               </p>
             </div>
 
-            <div className="flex  gap-25">
-              <p className="mb-1">Tags</p>
+            <div className="flex gap-3 items-center mb-2">
+              <p className="">Tags:</p>
+              <div className="flex flex-wrap gap-2 ml-18 items-center">
+                <div className="flex items-center bg-gray-700 text-white px-2 rounded-full text-sm">
+                  <p>{detailedMsg.Tags}</p>
+                  <X
+                    size={14}
+                    className="ml-1 cursor-pointer"
+                    onClick={() => handleRemoveTag()}
+                  />
+                </div>
 
-              <p className="text-gray-400">
-                {detailedMsg.Tag || "Add tags..."}
-              </p>
+                {/* Tag Input */}
+                <input
+                  type="text"
+                  value={newTag}
+                  onChange={(e) => setNewTag(e.target.value)}
+                  onKeyDown={handleAddTag}
+                  placeholder="Add tag..."
+                  className=" rounded-md px-2 py-1 text-sm focus:outline-none"
+                />
+              </div>
             </div>
+
             {/* {HTML tabs} */}
 
             <div className="mt-4 mr-4">
