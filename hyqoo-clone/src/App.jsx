@@ -1,40 +1,35 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import "./App.css";
-import Header from "./components/Header";
-
-import Home from "./pages/Home";
-import WhyHyqoo from "./pages/WhyHyqoo";
-import FindJobs from "./pages/FindJobs";
-import AboutUs from "./pages/About";
-import Community from "./pages/Community";
-import Resources from "./pages/Resources";
-import Footer from "./pages/Footer";
-import Blog from "./pages/Blog";
-import IndividualBlog from "./pages/IndividualBlog";
-import TradingArticle from "./pages/TradingArticle";
+import { useState } from 'react'
+import reactLogo from './assets/react.svg'
+import viteLogo from '/vite.svg'
+import './App.css'
 
 function App() {
+  const [count, setCount] = useState(0)
+
   return (
-    <Router>
-      <Header />
-
+    <>
       <div>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/why-hyqoo" element={<WhyHyqoo />} />
-          <Route path="/find-jobs" element={<FindJobs />} />
-          <Route path="/about-us" element={<AboutUs />} />
-          <Route path="/community" element={<Community />} />
-          <Route path="/resources" element={<Resources />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:category/:slug" element={<IndividualBlog />} />
-          <Route path="/blog/:category/:slug" element={<TradingArticle />} />
-        </Routes>
+        <a href="https://vite.dev" target="_blank">
+          <img src={viteLogo} className="logo" alt="Vite logo" />
+        </a>
+        <a href="https://react.dev" target="_blank">
+          <img src={reactLogo} className="logo react" alt="React logo" />
+        </a>
       </div>
-
-      <Footer />
-    </Router>
-  );
+      <h1>Vite + React</h1>
+      <div className="card">
+        <button onClick={() => setCount((count) => count + 1)}>
+          count is {count}
+        </button>
+        <p>
+          Edit <code>src/App.jsx</code> and save to test HMR
+        </p>
+      </div>
+      <p className="read-the-docs">
+        Click on the Vite and React logos to learn more
+      </p>
+    </>
+  )
 }
 
-export default App;
+export default App
