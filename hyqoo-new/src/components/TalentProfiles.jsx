@@ -39,7 +39,7 @@ export default function TalentProfiles() {
   return (
     <div className="mx-2 lg:w-[78%] lg:mx-auto">
       <div className=" bg-white h-180 overflow-hidden rounded-lg border border-gray-300">
-        <div className="px-6 py-6 flex justify-between items-center">
+        <div className="px-6 py-6 flex justify-between  items-center">
           <h2 className="text-lg font-semibold">Talent Profiles</h2>
           <button className="bg-orange-500 shadow-lg hover:bg-orange-600 text-white px-4 py-2 rounded-md">
             Add New Profile
@@ -49,10 +49,10 @@ export default function TalentProfiles() {
         {loading ? (
           <p className="text-gray-500">Loading profiles...</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead className="border-t border-gray-200">
-                <tr>
+          <div className="overflow-y-auto">
+            <table className="min-w-full overflow-y-auto text-sm">
+              <thead className="border-t overflow-y-auto border-gray-200">
+                <tr className="overflow-y-auto">
                   <th className="px-8 py-6 text-left border-r border-gray-200">
                     ID
                   </th>

@@ -69,7 +69,7 @@ export default function Login() {
           </label>
           <input
             type="email"
-            className="peer w-full px-3 py-1 rounded-md border focus:ring-2 ring-orange-500 focus:outline-none border-gray-300 bg-yellow-100"
+            className="peer w-full px-3 py-1 rounded-md border focus:ring-2 ring-orange-500 focus:outline-none border-gray-300"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter email"
@@ -84,7 +84,7 @@ export default function Login() {
           <div className="relative">
             <input
               type={showPassword ? "text" : "password"}
-              className="w-full px-3 py-1 border border-gray-300 rounded-md focus:ring-2 ring-orange-500 focus:outline-none bg-yellow-100 pr-10"
+              className="w-full px-3 py-1 border border-gray-300 rounded-md focus:ring-2 ring-orange-500 focus:outline-none pr-10"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter password"
