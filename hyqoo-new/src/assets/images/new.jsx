@@ -758,3 +758,40 @@ export default function WorkExp({ infoData, setInfoData }) {
     </div>
   );
 }
+
+
+
+import React, { useState } from "react";
+
+export default function ProfileImageUpload({ handleFileChange }) {
+  const [fileSelected, setFileSelected] = useState(false);
+
+  const onFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFileSelected(true);
+      handleFileChange("basicInfo", "profileImageBase64", file);
+    } else {
+      setFileSelected(false);
+    }
+  };
+
+  return (
+    <label className="mt-6 block border border-gray-300 rounded-md py-12 text-center text-gray-500 text-sm cursor-pointer hover:border-orange-600 transition">
+      <input
+        type="file"
+        accept="image/*"
+        onChange={onFileChange}
+        className="w-full cursor-pointer rounded px-3 py-2 text-sm focus:outline-none"
+      />
+      {!fileSelected && (
+        <>
+          <p className="font-medium text-gray-600">Profile Picture</p>
+          <p className="text-xs text-gray-600 mt-1">
+            Drag & drop or click to browse
+          </p>
+        </>
+      )}
+    </label>
+  );
+}

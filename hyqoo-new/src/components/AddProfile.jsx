@@ -180,19 +180,6 @@ export default function CreateTalentProfile() {
 
       {/* Tabs Content */}
 
-      {/* <div className="mt-6 relative">
-        {" "}
-        {activeTab === "Info" && <InfoForm setInfoData={setInfoData} />}{" "}
-        {activeTab === "Skills" && <Skills setInfoData={setInfoData} />}{" "}
-        {activeTab === "Work Experience" && (
-          <WorkExp setInfoData={setInfoData} />
-        )}{" "}
-        {activeTab === "Education" && <Education setInfoData={setInfoData} />}{" "}
-        {activeTab === "Certificates" && (
-          <Certificates setInfoData={setInfoData} />
-        )}{" "}
-      </div> */}
-
       <div className="mt-6 relative">
         {activeTab === "Info" && (
           <InfoForm infoData={infoData} setInfoData={setInfoData} />

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-function InfoForm({infoData, setInfoData }) {
- 
+function InfoForm({ infoData, setInfoData }) {
+  const [fileSelected, setFileSelected] = useState(false);
 
   const handleChange = (obj, key, value) => {
     const updated = {
@@ -26,16 +26,32 @@ function InfoForm({infoData, setInfoData }) {
       handleChange(obj, key, reader.result);
     };
     if (file) {
+      setFileSelected(true);
       reader.readAsDataURL(file);
+    } else {
+      setFileSelected(false);
     }
   };
 
+  const handleDeletePic = () => {
+    const updated = {
+      ...infoData,
+      basicInfo: {
+        ...infoData.basicInfo,
+        profileImageBase64: "",
+      },
+    };
+    setInfoData(updated);
+    setFileSelected(false);
+  };
 
   return (
     <div className="space-y-8 ">
       {/* Basic Info */}
       <div className="border border-gray-300 rounded-md p-6">
-        <h2 className="text-gray-700 font-medium mb-4 text-lg border-b border-gray-200 py-3">Basic Info</h2>
+        <h2 className="text-gray-700 font-medium mb-4 text-lg border-b border-gray-200 py-3">
+          Basic Info
+        </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
@@ -92,24 +108,45 @@ function InfoForm({infoData, setInfoData }) {
         </div>
 
         {/* Profile Picture */}
-        <label className="mt-6 block border border-gray-300 rounded-md py-12 text-center text-gray-500 text-sm cursor-pointer hover:border-orange-600 transition">
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => {
-              handleFileChange(
-                "basicInfo",
-                "profileImageBase64",
-                e.target.files[0]
-              );
-            }}
-            className="w-full cursor-pointer rounded px-3 py-2 text-sm focus:outline-none"
-          />
-          <p className="font-medium text-gray-600">Profile Picture</p>
-          <p className="text-xs text-gray-600 mt-1">
-            Drag & drop or click to browse
-          </p>
-        </label>
+        <div className="relative">
+          <label className="mt-6  border border-gray-300 rounded-md py-12 text-center text-gray-500 text-sm cursor-pointer hover:border-orange-600 transition flex">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                handleFileChange(
+                  "basicInfo",
+                  "profileImageBase64",
+                  e.target.files[0]
+                );
+              }}
+              className="w-full cursor-pointer rounded px-3 py-2 text-sm focus:outline-none"
+            />
+
+            {fileSelected && (
+              <div className=" px-3 ">
+                <button
+                  className="bg-orange-600 cursor-pointer text-white font-semibold rounded-md px-4 py-2"
+                  onClick={() => handleDeletePic()}
+                >
+                  Remove
+                </button>
+              </div>
+            )}
+          </label>
+          <div className="absolute bottom-10 right-5 hidden md:block">
+            {!fileSelected && (
+              <>
+                <p className="font-medium text-gray-600 text-center">
+                  Profile Picture
+                </p>
+                <p className="text-xs text-gray-600 mt-1">
+                  Drag & drop or click to browse
+                </p>
+              </>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Professional Info */}
