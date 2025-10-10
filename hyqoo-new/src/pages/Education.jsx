@@ -19,7 +19,7 @@ const Education = ({ infoData, setInfoData }) => {
       degreeDate: "",
     });
 
-    console.log("updated", updated);
+    console.log("eduaddupdated", updated);
 
     setInfoData((prev) => ({
       ...prev,
@@ -31,7 +31,7 @@ const Education = ({ infoData, setInfoData }) => {
     const updatedForms = [...forms];
     updatedForms.splice(index, 1);
 
-    console.log("updated", updatedForms);
+    console.log("eduremoveupdated", updatedForms);
     console.log("index", index);
 
     setInfoData((prev) => ({
@@ -44,7 +44,7 @@ const Education = ({ infoData, setInfoData }) => {
     const updatedForms = [...forms];
     updatedForms[index][key] = value;
 
-    console.log("updated", updatedForms);
+    console.log("eduupdated", updatedForms);
     console.log("index", index);
 
     setInfoData((prev) => ({

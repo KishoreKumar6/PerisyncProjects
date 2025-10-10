@@ -12,7 +12,7 @@ function InfoForm({ infoData, setInfoData }) {
       },
     };
 
-    console.log("updated", updated);
+    console.log("infoupdated", updated);
     console.log("0bj", obj);
 
     setInfoData(updated);

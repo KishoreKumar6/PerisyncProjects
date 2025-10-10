@@ -15,6 +15,11 @@ const tabs = ["Info", "Skills", "Work Experience", "Education", "Certificates"];
 
 export default function CreateTalentProfile() {
   const [activeTab, setActiveTab] = useState("Info");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  console.log("activetabs", activeTab);
+
   const [infoData, setInfoData] = useState({
     basicInfo: {
       emailId: "",
@@ -86,8 +91,7 @@ export default function CreateTalentProfile() {
     ],
   });
 
-  const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+  console.log("infodata", infoData);
 
   const handleCreate = async () => {
     const { emailId, firstName, lastName } = infoData.basicInfo;
@@ -122,9 +126,13 @@ export default function CreateTalentProfile() {
           },
         }
       );
+
       toast.success("Profile created successfully!");
+
       navigate("/dashboard/talent-profile");
+
       console.log("Response:", response.data);
+      
     } catch (error) {
       console.error("Error creating profile:", error);
       toast.error("Failed to create profile.");

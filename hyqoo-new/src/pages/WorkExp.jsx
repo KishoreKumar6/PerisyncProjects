@@ -3,12 +3,13 @@ import React from "react";
 export default function WorkExp({ infoData, setInfoData }) {
   const workExperience = infoData.candidateWorkExperience;
 
-    console.log("workExperience",workExperience.length)
-
+  console.log("workExperience", workExperience.length);
 
   const handleChange = (index, key, value) => {
     const updated = [...workExperience];
     updated[index][key] = key === "is_remote" ? value === "Yes" : value;
+
+    console.log("workupdated", updated);
 
     setInfoData((prev) => ({
       ...prev,
@@ -29,6 +30,8 @@ export default function WorkExp({ infoData, setInfoData }) {
       jobDescription: "",
     });
 
+    console.log("addworkupdated", updated);
+
     setInfoData((prev) => ({
       ...prev,
       candidateWorkExperience: updated,
@@ -38,6 +41,8 @@ export default function WorkExp({ infoData, setInfoData }) {
   const handleRemoveForm = (index) => {
     const updated = [...workExperience];
     updated.splice(index, 1);
+
+    console.log("removeworkupdated", updated);
 
     setInfoData((prev) => ({
       ...prev,

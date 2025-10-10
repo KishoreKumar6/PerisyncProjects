@@ -10,6 +10,8 @@ export default function SkillsPage({ infoData, setInfoData }) {
     const updated = [...infoData[type]];
     updated[index][key] = key === "sortOrder" ? Number(value) : value;
 
+    console.log("skillupdated", updated);
+
     setInfoData((prev) => ({
       ...prev,
       [type]: updated,
@@ -25,6 +27,8 @@ export default function SkillsPage({ infoData, setInfoData }) {
       sortOrder: 0,
     });
 
+    console.log("addupdated", updated);
+
     setInfoData((prev) => ({
       ...prev,
       [type]: updated,
@@ -34,6 +38,8 @@ export default function SkillsPage({ infoData, setInfoData }) {
   const removeSkill = (type, index) => {
     const updated = [...infoData[type]];
     updated.splice(index, 1);
+
+    console.log("removeupdated", updated);
 
     setInfoData((prev) => ({
       ...prev,

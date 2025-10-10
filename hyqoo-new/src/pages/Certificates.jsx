@@ -18,7 +18,7 @@ const Certificates = ({ infoData, setInfoData }) => {
       sortOrder: forms.length + 1,
     });
 
-    console.log("updated", updated);
+    console.log("certifaddupdated", updated);
 
     setInfoData((prev) => ({
       ...prev,
@@ -30,7 +30,7 @@ const Certificates = ({ infoData, setInfoData }) => {
     const updatedForms = [...forms];
     updatedForms.splice(index, 1);
 
-    console.log("updated", updatedForms);
+    console.log("removecertifiupdated", updatedForms);
 
     setInfoData((prev) => ({
       ...prev,
@@ -42,7 +42,7 @@ const Certificates = ({ infoData, setInfoData }) => {
     const updatedForms = [...forms];
     updatedForms[index][field] = value;
 
-    console.log("updated", updatedForms);
+    console.log("certifiupdated", updatedForms);
 
     setInfoData((prev) => ({
       ...prev,
