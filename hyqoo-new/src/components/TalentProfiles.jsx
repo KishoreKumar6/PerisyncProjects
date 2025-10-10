@@ -1,12 +1,19 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { EllipsisVertical } from "lucide-react";
+import { EllipsisVertical, ChevronLeft, ChevronRight } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 export default function TalentProfiles() {
   const [profiles, setProfiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+  const [activeActionId, setActiveActionId] = useState(null);
+
+  console.log("activve id", activeActionId);
+
   const totalPages = 7;
+  console.log("currentpage", currentPage);
 
   useEffect(() => {
     const fetchProfiles = async () => {
@@ -34,169 +41,272 @@ export default function TalentProfiles() {
     fetchProfiles();
   }, [currentPage]);
 
+  const handleNxt = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage((prevPage) => prevPage + 1);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentPage > 1) {
+      setCurrentPage((prevPage) => prevPage - 1);
+    }
+  };
+
+  const handleAction = (id) => {
+    setActiveActionId((prevId) => (prevId === id ? null : id));
+  };
+
   console.log("profiles", profiles);
 
+  const handleDelete = async (email) => {
+    try {
+      const token = localStorage.getItem("hyqooToken");
+
+      const response = await axios.delete(
+        `https://hyqoo.perisync.work/api/v1/hq/talent/profile`,
+        {
+          params: { email },
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      toast.success("Profile Deleted Successfully!");
+      setProfiles((prev) =>
+        prev.filter((profile) => profile.basicInfo.emailId !== email)
+      );
+
+      console.log("Deleted successfully:", response.data);
+    } catch (error) {
+      console.error("Error deleting profile:", error);
+    }
+  };
+
+  // https://hyqoo.perisync.work/api/v1/hq/talent/profile?email=adithyakapoor@gmail.com
+
   return (
-    <div className="mx-2 lg:w-[78%] lg:mx-auto">
-      <div className=" bg-white h-180 overflow-hidden rounded-lg border border-gray-300">
+    <div className="mx-4 lg:w-[78%]  w-[93%] lg:mt-0 mt-15 lg:mx-auto">
+      <div className=" bg-white rounded-lg border   border-gray-200">
         <div className="px-6 py-6 flex justify-between  items-center">
           <h2 className="text-lg font-semibold">Talent Profiles</h2>
-          <button className="bg-orange-500 shadow-lg hover:bg-orange-600 text-white px-4 py-2 rounded-md">
-            Add New Profile
+          <button className="bg-orange-600 shadow-lg font-semibold hover:bg-orange-700 cursor-pointer text-white px-4 py-2 rounded-md">
+            <NavLink to="/dashboard/talent-profile/create">
+              Add New Profile
+            </NavLink>{" "}
           </button>
         </div>
 
         {loading ? (
           <p className="text-gray-500">Loading profiles...</p>
         ) : (
-          <div className="overflow-y-auto">
-            <table className="min-w-full overflow-y-auto text-sm">
-              <thead className="border-t overflow-y-auto border-gray-200">
-                <tr className="overflow-y-auto">
-                  <th className="px-8 py-6 text-left border-r border-gray-200">
-                    ID
-                  </th>
-                  <th className="px-4 py-2 text-left border-l border-gray-200">
-                    Name
-                  </th>
-                  <th className="px-4 py-2 text-left border-l border-gray-200">
-                    Email
-                  </th>
-                  <th className="px-4 py-2 text-left border-l border-gray-200 ">
-                    Category
-                  </th>
-                  <th className="px-4 py-2 text-left border-l border-gray-200">
-                    Status
-                  </th>
-                  <th className="px-4 py-4 text-left border-l border-gray-200">
-                    Published
-                  </th>
-                  <th className="px-4 py-4 text-left border-l border-gray-200">
-                    Created At
-                  </th>
-                  <th className="px-4 py-4 text-left border-l border-gray-200">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {profiles.map((profile, idx) => {
-                  const basic = profile.basicInfo;
-                  console.log("basic", basic);
-                  return (
-                    <tr
-                      key={idx}
-                      className="border-t overflow-y-auto last:border-b border-gray-200 hover:bg-gray-50 transition-all"
-                    >
-                      <td className="px-8 py-2">{basic.id}</td>
-                      <td className="px-4 py-2 flex items-center gap-3">
-                        {basic.profilePic ? (
-                          <img
-                            src={basic.profilePic}
-                            alt={basic.firstName}
-                            className="w-8 h-8 rounded-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-8 h-8 flex items-center justify-center bg-gray-200 rounded-full text-gray-600 font-semibold">
-                            {basic.firstName?.[0]}
-                            {basic.lastName?.[0]}
-                          </div>
-                        )}
-                        {basic.firstName} {basic.lastName}
-                      </td>
-                      <td className="px-4 py-2">{basic.emailId}</td>
-                      <td className="px-4 py-2 text-gray-500">
-                        {profile.category.length > 0 ? (
-                          <div className="flex items-center gap-2 group relative">
-                            <div className="bg-orange-600 px-2 w-fit py-1 text-white rounded-2xl font-semibold">
-                              {profile.category[0]}
+          <div>
+            <div
+              className="max-w-[800]  overflow-x-auto lg:max-w-full overflow-y-auto max-h-[500px]"
+              style={{ scrollbarWidth: "none" }}
+            >
+              <table className="min-w-full text-sm">
+                <thead className="border-t overflow-y-auto border-gray-200">
+                  <tr className="overflow-y-auto">
+                    <th className="px-8 py-6 text-left border-r border-gray-200">
+                      ID
+                    </th>
+                    <th className="px-4 py-2 min-w-50  text-left border-l border-gray-200">
+                      Name
+                    </th>
+                    <th className="px-4 py-2  text-left border-l border-gray-200">
+                      Email
+                    </th>
+                    <th className="px-4 py-2 min-w-70 text-left border-l border-gray-200 ">
+                      Category
+                    </th>
+                    <th className="px-4 py-2 text-left border-l border-gray-200">
+                      Status
+                    </th>
+                    <th className="px-4 py-4 text-left border-l border-gray-200">
+                      Published
+                    </th>
+                    <th className="px-4 py-4 min-w-50 shrink-0 text-left border-l border-gray-200">
+                      Created At
+                    </th>
+                    <th className="px-4 py-4 text-left border-l border-gray-200">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {profiles.map((profile, idx) => {
+                    const basic = profile.basicInfo;
+                    console.log("basic", basic);
+                    return (
+                      <tr
+                        key={idx}
+                        className="border-t overflow-y-auto last:border-b border-gray-200 hover:bg-gray-50 transition-all"
+                      >
+                        <td className="px-8 py-2">{basic.id}</td>
+                        <td className="px-4 py-2 flex items-center gap-3">
+                          {basic.profilePic ? (
+                            <img
+                              src={basic.profilePic}
+                              alt={basic.firstName}
+                              className="w-8 h-8 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-8 h-8 flex items-center justify-center bg-gray-200 rounded-full text-gray-600 font-semibold">
+                              {basic.firstName?.[0]}
+                              {basic.lastName?.[0]}
                             </div>
-                            {profile.category.length > 1 && (
-                              <div className="bg-orange-100 text-orange-600 px-2 py-1 rounded-full text-sm font-medium">
-                                +{profile.category.length - 1}
+                          )}
+                          {basic.firstName} {basic.lastName}
+                        </td>
+                        <td className="px-4 py-2">{basic.emailId}</td>
+                        <td className="px-4 py-2 w-70 text-gray-500">
+                          {profile.category.length > 0 ? (
+                            <div className="flex items-center gap-2 group relative">
+                              <div className="bg-orange-600 px-2 w-fit py-1 text-white rounded-2xl font-semibold">
+                                {profile.category[0]}
                               </div>
-                            )}
-                            {profile.category.length > 1 && (
-                              <div className="absolute top-full text-white mt-1 hidden group-hover:block bg-gray-800 shadow-md rounded-md p-2 z-10">
-                                {profile.category
-                                  .slice(1, 5)
-                                  .map((item, index) => (
-                                    <div
-                                      key={index}
-                                      className="text-sm text-white"
-                                    >
-                                      {item}
-                                    </div>
-                                  ))}
-                              </div>
-                            )}
-                          </div>
-                        ) : (
-                          <div>---</div>
-                        )}
-                      </td>
-
-                      <td className="px-4 py-2">
-                        <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            profile.active
-                              ? "bg-green-100 text-green-600"
-                              : "bg-red-100 text-red-600"
-                          }`}
-                        >
-                          {profile.active ? "Active" : "Inactive"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2">
-                        <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            profile.publish
-                              ? "bg-green-100 text-green-600"
-                              : "bg-red-100 text-red-600"
-                          }`}
-                        >
-                          {profile.publish ? "Yes" : "No"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2 text-gray-600">
-                        {new Date(basic.createdAt || Date.now()).toLocaleString(
-                          "en-US",
-                          {
+                              {profile.category.length > 1 && (
+                                <div className="bg-orange-100 text-orange-600 px-2 py-1 rounded-full text-sm font-medium">
+                                  +{profile.category.length - 1}
+                                </div>
+                              )}
+                              {profile.category.length > 1 && (
+                                <div className="absolute right-0 text-white mt-1 hidden group-hover:block bg-gray-800 shadow-md rounded-md p-2 z-10">
+                                  {profile.category
+                                    .slice(1, 5)
+                                    .map((item, index) => (
+                                      <div
+                                        key={index}
+                                        className="text-sm text-white"
+                                      >
+                                        {item}
+                                      </div>
+                                    ))}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <div>---</div>
+                          )}
+                        </td>
+                        <td className="px-4 py-2">
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              profile.active
+                                ? "bg-green-100 text-green-600"
+                                : "bg-red-100 text-red-600"
+                            }`}
+                          >
+                            {profile.active ? "Active" : "Inactive"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2">
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              profile.publish
+                                ? "bg-green-100 text-green-600"
+                                : "bg-red-100 text-red-600"
+                            }`}
+                          >
+                            {profile.publish ? "Yes" : "No"}
+                          </span>
+                        </td>
+                        <td className="px-4 w-50 shrink-0 py-2 text-gray-600">
+                          {new Date(profile.createdAt).toLocaleString("en-US", {
                             month: "short",
                             day: "numeric",
                             year: "numeric",
                             hour: "numeric",
                             minute: "numeric",
-                          }
-                        )}
-                      </td>
-                      <td>
-                        <div className="hover:bg-gray-300 w-fit py-1 cursor-pointer mx-auto rounded-full px-1">
-                          <EllipsisVertical
-                            size={18}
-                            className="text-gray-500 cursor-pointer"
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colspan="4" className="py-6 px-5 text-md text-gray-500">
-                    Showing 11 to 20 of 69 entries
-                  </td>
-                  <td
-                    colspan="4"
-                    className="py-6 px-5 text-md border text-gray-500"
-                  ></td>
-                </tr>
-              </tfoot>
-            </table>
+                          })}
+                        </td>
+                        <td className="relative">
+                          <div className="hover:bg-gray-300 relative w-fit py-1 cursor-pointer mx-auto rounded-full px-1">
+                            <EllipsisVertical
+                              size={18}
+                              className="text-gray-500 cursor-pointer"
+                              onClick={() => handleAction(basic.id)}
+                            />
+                          </div>
+                          <div className="z-50 absolute right-2">
+                            {activeActionId === basic.id && (
+                              <div className="h-40 border text-center px-2 py-2 rounded bg-white border-gray-200 w-25">
+                                <div className="hover:bg-gray-100 py-1 rounded-md cursor-pointer">
+                                  View
+                                </div>
+                                <div className="hover:bg-gray-100 py-1 rounded-md cursor-pointer mt-2">
+                                  Update
+                                </div>
+
+                                <div className="hover:bg-gray-100 mt-2 py-1 rounded-md cursor-pointer">
+                                  Lock
+                                </div>
+
+                                <div
+                                  className="hover:bg-gray-100 mt-2 py-1 rounded-md cursor-pointer"
+                                  onClick={() => handleDelete(basic.emailId)}
+                                >
+                                  Delete
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </td>{" "}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <div className="lg:flex border-t border-gray-200 items-center lg:justify-between">
+                <div
+                  colspan=""
+                  className="py-6 px-5 flex justify-center text-md text-gray-500"
+                >
+                  Showing 11 to 20 of 69 entries
+                </div>
+                <div className="flex justify-center mb-4 lg:mb-0">
+                  <div>
+                    <div className="flex flex-wrap gap-2 px-6">
+                      <button
+                        class="px-3 py-2 rounded-md bg-gray-100 text-gray-600  hover:text-orange-600 hover:bg-orange-100 cursor-pointer"
+                        onClick={handleBack}
+                      >
+                        <ChevronLeft size={18} />
+                      </button>
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                        (pageNum) => (
+                          <button
+                            key={pageNum}
+                            onClick={() => setCurrentPage(pageNum)}
+                            className={`px-4 py-2 rounded-md cursor-pointer ${
+                              currentPage === pageNum
+                                ? "bg-orange-600 text-white"
+                                : "bg-gray-100 text-gray-600 hover:bg-orange-100 hover:text-orange-600"
+                            }`}
+                          >
+                            {pageNum}
+                          </button>
+                        )
+                      )}
+                      <button
+                        class="px-3 py-2 rounded-md bg-gray-100 text-gray-600 hover:text-orange-600 hover:bg-orange-100 cursor-pointer"
+                        onClick={handleNxt}
+                      >
+                        <ChevronRight size={18} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>
+      {/* <div className="absolute bottom-7 lg">
+        © 2025, Crafted by <strong>Perisync Technologies </strong> for{" "}
+        <strong>Hyqoo</strong>{" "}
+      </div> */}
     </div>
   );
 }

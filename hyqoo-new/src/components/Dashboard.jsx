@@ -5,9 +5,9 @@ import TalentProfiles from "./TalentProfiles";
 
 export default function Dashboard() {
   return (
-    <div className="flex min-h-screen">
+    <div className="lg:flex min-h-screen">
       <Sidebar />
-      <main className="flex mt-5 w-full">
+      <main className="flex mt-5  overflow-x-hidden  w-full">
         {/* <TalentProfiles /> */}
         <Outlet />
       </main>

@@ -13,6 +13,7 @@ export default function Login() {
   const navigate = useNavigate();
 
   const handleLogin = async () => {
+    setIsLoading(true);
     try {
       const payload = {
         email,
@@ -43,7 +44,7 @@ export default function Login() {
         localStorage.setItem("hyqooToken", response.headers.at);
 
         // navigate("/talent-profile/list");
-        navigate("/dashboard")
+        navigate("/dashboard");
         toast.success("Login successful!");
       }
     } catch (error) {
@@ -99,6 +100,7 @@ export default function Login() {
           </div>
         </div>
         <button
+          disabled={isLoading}
           onClick={handleLogin}
           className="w-full bg-orange-600 font-semibold hover:bg-orange-700 cursor-pointer text-white py-2 rounded-md transition duration-200"
         >
