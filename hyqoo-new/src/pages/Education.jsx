@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 
-const Education = ({ infoData, setInfoData }) => {
+const Education = ({ infoData, setInfoData, isViewMode }) => {
   const forms = infoData.candidateEducationalHistory;
 
-  console.log("formlenght",forms.length)
+  console.log("formlenght", forms.length);
 
   const handleAddForm = () => {
     const updated = [...forms];
@@ -89,6 +89,7 @@ const Education = ({ infoData, setInfoData }) => {
                   </label>
                   <input
                     type="text"
+                    disabled={isViewMode}
                     value={form.schoolType}
                     onChange={(e) =>
                       handleChange(index, "schoolType", e.target.value)
@@ -102,6 +103,7 @@ const Education = ({ infoData, setInfoData }) => {
                   </label>
                   <input
                     type="text"
+                    disabled={isViewMode}
                     value={form.schoolName}
                     onChange={(e) =>
                       handleChange(index, "schoolName", e.target.value)
@@ -118,6 +120,7 @@ const Education = ({ infoData, setInfoData }) => {
                   </label>
                   <input
                     type="text"
+                    disabled={isViewMode}
                     value={form.degreeType}
                     onChange={(e) =>
                       handleChange(index, "degreeType", e.target.value)
@@ -131,6 +134,7 @@ const Education = ({ infoData, setInfoData }) => {
                   </label>
                   <input
                     type="text"
+                    disabled={isViewMode}
                     value={form.degreeName}
                     onChange={(e) =>
                       handleChange(index, "degreeName", e.target.value)
@@ -148,6 +152,7 @@ const Education = ({ infoData, setInfoData }) => {
                   <input
                     type="text"
                     value={form.majorIn}
+                    disabled={isViewMode}
                     onChange={(e) =>
                       handleChange(index, "majorIn", e.target.value)
                     }
@@ -160,6 +165,7 @@ const Education = ({ infoData, setInfoData }) => {
                   </label>
                   <select
                     value={form.inProcess}
+                    disabled={isViewMode}
                     onChange={(e) =>
                       handleChange(index, "inProcess", e.target.value)
                     }
@@ -179,6 +185,7 @@ const Education = ({ infoData, setInfoData }) => {
                   <input
                     type="date"
                     value={form.startDate}
+                    disabled={isViewMode}
                     onChange={(e) =>
                       handleChange(index, "startDate", e.target.value)
                     }
@@ -192,6 +199,7 @@ const Education = ({ infoData, setInfoData }) => {
                   <input
                     type="date"
                     value={form.endDate}
+                    disabled={isViewMode}
                     onChange={(e) =>
                       handleChange(index, "endDate", e.target.value)
                     }
@@ -205,6 +213,7 @@ const Education = ({ infoData, setInfoData }) => {
                   <input
                     type="date"
                     value={form.degreeDate}
+                    disabled={isViewMode}
                     onChange={(e) =>
                       handleChange(index, "degreeDate", e.target.value)
                     }
@@ -216,6 +225,7 @@ const Education = ({ infoData, setInfoData }) => {
               <div className="text-end">
                 <button
                   onClick={() => handleRemoveForm(index)}
+                  disabled={isViewMode}
                   className="cursor-pointer text-orange-600 py-1 hover:bg-orange-50 border border-orange-600 px-3 rounded-md mt-4 transition"
                 >
                   Remove
@@ -228,6 +238,7 @@ const Education = ({ infoData, setInfoData }) => {
             <div className="">
               <button
                 onClick={handleAddForm}
+                disabled={isViewMode}
                 className="bg-orange-600 text-white px-4 py-2 rounded hover:bg-orange-700 transition cursor-pointer"
               >
                 Add

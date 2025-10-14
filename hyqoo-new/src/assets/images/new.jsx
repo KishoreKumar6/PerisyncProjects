@@ -1,4 +1,297 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { EllipsisVertical, ChevronLeft, ChevronRight } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+
+export default function TalentProfiles() {
+  const [profiles, setProfiles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [activeActionId, setActiveActionId] = useState(null);
+
+  const totalPages = 7;
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchProfiles = async () => {
+      try {
+        const token = localStorage.getItem("hyqooToken");
+        const res = await axios.get(
+          `https://hyqoo.perisync.work/api/v1/hq/talent/profile/list`,
+          {
+            params: {
+              size: 10,
+              page: currentPage,
+            },
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        setProfiles(res.data.data || []);
+      } catch (error) {
+        console.error("Error fetching profiles:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProfiles();
+  }, [currentPage]);
+
+  const handleNxt = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage((prev) => prev + 1);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentPage > 1) {
+      setCurrentPage((prev) => prev - 1);
+    }
+  };
+
+  const handleAction = (id) => {
+    setActiveActionId((prevId) => (prevId === id ? null : id));
+  };
+
+  const handleDelete = async (email) => {
+    try {
+      const token = localStorage.getItem("hyqooToken");
+      await axios.delete(
+        `https://hyqoo.perisync.work/api/v1/hq/talent/profile`,
+        {
+          params: { email },
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      toast.success("Profile Deleted Successfully!");
+      setProfiles((prev) =>
+        prev.filter((p) => p.basicInfo.emailId !== email)
+      );
+    } catch (error) {
+      console.error("Error deleting profile:", error);
+      toast.error("Failed to delete profile.");
+    }
+  };
+
+  const handleView = (id) => {
+    navigate(`/dashboard/talent-profile/view/${id}`);
+  };
+
+  return (
+    <div className="mx-4 lg:w-[78%] w-[93%] lg:mt-0 mt-15 lg:mx-auto">
+      <div className=" bg-white rounded-lg border border-gray-200">
+        <div className="px-6 py-6 flex justify-between items-center">
+          <h2 className="text-lg font-semibold">Talent Profiles</h2>
+          <button className="bg-orange-600 shadow-lg font-semibold hover:bg-orange-700 text-white px-4 py-2 rounded-md">
+            <NavLink to="/dashboard/talent-profile/create">
+              Add New Profile
+            </NavLink>
+          </button>
+        </div>
+
+        {loading ? (
+          <p className="text-gray-500">Loading profiles...</p>
+        ) : (
+          <div>
+            <div
+              className="max-w-[800] overflow-x-auto lg:max-w-full overflow-y-auto max-h-[500px]"
+              style={{ scrollbarWidth: "none" }}
+            >
+              <table className="min-w-full text-sm">
+                <thead className="border-t border-gray-200">
+                  <tr>
+                    <th className="px-8 py-6 text-left border-r border-gray-200">ID</th>
+                    <th className="px-4 py-2 min-w-50 text-left border-l border-gray-200">Name</th>
+                    <th className="px-4 py-2 text-left border-l border-gray-200">Email</th>
+                    <th className="px-4 py-2 min-w-70 text-left border-l border-gray-200">Category</th>
+                    <th className="px-4 py-2 text-left border-l border-gray-200">Status</th>
+                    <th className="px-4 py-4 text-left border-l border-gray-200">Published</th>
+                    <th className="px-4 py-4 min-w-50 shrink-0 text-left border-l border-gray-200">Created At</th>
+                    <th className="px-4 py-4 text-left border-l border-gray-200">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {profiles.map((profile, idx) => {
+                    const basic = profile.basicInfo;
+                    return (
+                      <tr
+                        key={idx}
+                        className="border-t last:border-b border-gray-200 hover:bg-gray-50 transition-all"
+                      >
+                        <td className="px-8 py-2">{basic.id}</td>
+                        <td className="px-4 py-2 flex items-center gap-3">
+                          {basic.profilePic ? (
+                            <img
+                              src={basic.profilePic}
+                              alt={basic.firstName}
+                              className="w-8 h-8 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-8 h-8 flex items-center justify-center bg-gray-200 rounded-full text-gray-600 font-semibold">
+                              {basic.firstName?.[0]}
+                              {basic.lastName?.[0]}
+                            </div>
+                          )}
+                          {basic.firstName} {basic.lastName}
+                        </td>
+                        <td className="px-4 py-2">{basic.emailId}</td>
+                        <td className="px-4 py-2 w-70 text-gray-500">
+                          {profile.category.length > 0 ? (
+                            <div className="flex items-center gap-2 group relative">
+                              <div className="bg-orange-600 px-2 w-fit py-1 text-white rounded-2xl font-semibold">
+                                {profile.category[0]}
+                              </div>
+                              {profile.category.length > 1 && (
+                                <div className="bg-orange-100 text-orange-600 px-2 py-1 rounded-full text-sm font-medium">
+                                  +{profile.category.length - 1}
+                                </div>
+                              )}
+                              {profile.category.length > 1 && (
+                                <div className="absolute right-0 text-white mt-1 hidden group-hover:block bg-gray-800 shadow-md rounded-md p-2 z-10">
+                                  {profile.category
+                                    .slice(1, 5)
+                                    .map((item, index) => (
+                                      <div
+                                        key={index}
+                                        className="text-sm text-white"
+                                      >
+                                        {item}
+                                      </div>
+                                    ))}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <div>---</div>
+                          )}
+                        </td>
+                        <td className="px-4 py-2">
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              profile.active
+                                ? "bg-green-100 text-green-600"
+                                : "bg-red-100 text-red-600"
+                            }`}
+                          >
+                            {profile.active ? "Active" : "Inactive"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2">
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              profile.publish
+                                ? "bg-green-100 text-green-600"
+                                : "bg-red-100 text-red-600"
+                            }`}
+                          >
+                            {profile.publish ? "Yes" : "No"}
+                          </span>
+                        </td>
+                        <td className="px-4 w-50 shrink-0 py-2 text-gray-600">
+                          {new Date(profile.createdAt).toLocaleString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                            hour: "numeric",
+                            minute: "numeric",
+                          })}
+                        </td>
+                        <td className="relative">
+                          <div className="hover:bg-gray-300 relative w-fit py-1 cursor-pointer mx-auto rounded-full px-1">
+                            <EllipsisVertical
+                              size={18}
+                              className="text-gray-500 cursor-pointer"
+                              onClick={() => handleAction(basic.id)}
+                            />
+                          </div>
+                          <div className="z-50 absolute right-2">
+                            {activeActionId === basic.id && (
+                              <div className="h-40 border text-center px-2 py-2 rounded bg-white border-gray-200 w-25">
+                                <div
+                                  className="hover:bg-gray-100 py-1 rounded-md cursor-pointer"
+                                  onClick={() => handleView(basic.id)}
+                                >
+                                  View
+                                </div>
+                                <div className="hover:bg-gray-100 py-1 rounded-md cursor-pointer mt-2">
+                                  Update
+                                </div>
+                                <div className="hover:bg-gray-100 mt-2 py-1 rounded-md cursor-pointer">
+                                  Lock
+                                </div>
+                                <div
+                                  className="hover:bg-gray-100 mt-2 py-1 rounded-md cursor-pointer"
+                                  onClick={() => handleDelete(basic.emailId)}
+                                >
+                                  Delete
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <div className="lg:flex border-t border-gray-200 items-center lg:justify-between">
+                <div className="py-6 px-5 flex justify-center text-md text-gray-500">
+                  Showing 11 to 20 of 69 entries
+                </div>
+                <div className="flex justify-center mb-4 lg:mb-0">
+                  <div>
+                    <div className="flex flex-wrap gap-2 px-6">
+                      <button
+                        className="px-3 py-2 rounded-md bg-gray-100 text-gray-600 hover:text-orange-600 hover:bg-orange-100"
+                        onClick={handleBack}
+                      >
+                        <ChevronLeft size={18} />
+                      </button>
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                        (pageNum) => (
+                          <button
+                            key={pageNum}
+                            onClick={() => setCurrentPage(pageNum)}
+                            className={`px-4 py-2 rounded-md ${
+                              currentPage === pageNum
+                                ? "bg-orange-600 text-white"
+                                : "bg-gray-100 text-gray-600 hover:bg-orange-100 hover:text-orange-600"
+                            }`}
+                          >
+                            {pageNum}
+                          </button>
+                        )
+                      )}
+                      <button
+                        className="px-3 py-2 rounded-md bg-gray-100 text-gray-600 hover:text-orange-600 hover:bg-orange-100"
+                        onClick={handleNxt}
+                      >
+                        <ChevronRight size={18} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+
+
+
+
+
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import InfoForm from "../pages/InfoForm";
 import Skills from "../pages/Skills";
 import WorkExp from "../pages/WorkExp";
@@ -7,50 +300,121 @@ import Certificates from "../pages/Certificates";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 
 const tabs = ["Info", "Skills", "Work Experience", "Education", "Certificates"];
 
 export default function CreateTalentProfile() {
   const [activeTab, setActiveTab] = useState("Info");
-  const [infoData, setInfoData] = useState({
-    basicInfo: {
-      emailId: "",
-      firstName: "",
-      middleName: "",
-      lastName: "",
-      profileImageBase64: "",
-    },
-    professionalInfo: {
-      designation: "",
-      totalExperience: "",
-      city: "",
-      state: "",
-      country: "",
-      executiveSummary: "",
-    },
-    technicalSkills_json: [
-      {
-        skillName: "",
-        experience: "",
-        expertiesLevel: "",
-        sortOrder: 0,
-      },
-    ],
-    otherSkills_json: [
-      {
-        skillName: "",
-        experience: "",
-        expertiesLevel: "",
-        sortOrder: 0,
-      },
-    ],
-  });
-
   const [loading, setLoading] = useState(false);
+  const [infoData, setInfoData] = useState(null);
+  const { id } = useParams();
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (id) {
+      // View / edit mode: fetch existing data
+      const fetchProfile = async () => {
+        try {
+          setLoading(true);
+          const token = localStorage.getItem("hyqooToken");
+          const res = await axios.get(
+            `https://hyqoo.perisync.work/api/v1/hq/talent/profile/view`,
+            {
+              params: { id },
+              headers: { Authorization: `Bearer ${token}` },
+            }
+          );
+          const profile = res.data.data;
+          // Possibly transform fields if needed
+          setInfoData(profile);
+        } catch (err) {
+          console.error("Failed to fetch profile:", err);
+          toast.error("Could not load profile data.");
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchProfile();
+    } else {
+      // Create mode: initialize empty structure
+      setInfoData({
+        basicInfo: {
+          emailId: "",
+          firstName: "",
+          middleName: "",
+          lastName: "",
+          profileImageBase64: "",
+        },
+        professionalInfo: {
+          designation: "",
+          totalExperience: "",
+          city: "",
+          state: "",
+          country: "",
+          executiveSummary: "",
+        },
+        technicalSkills_json: [
+          {
+            skillName: "",
+            experience: "",
+            expertiesLevel: "",
+            sortOrder: 0,
+          },
+        ],
+        otherSkills_json: [
+          {
+            skillName: "",
+            experience: "",
+            expertiesLevel: "",
+            sortOrder: 0,
+          },
+        ],
+        candidateWorkExperience: [
+          {
+            jobTitle: "",
+            positionType: "",
+            companyName: "",
+            location: "",
+            is_remote: false,
+            startDate: "",
+            endDate: "",
+            jobDescription: "",
+          },
+        ],
+        candidateEducationalHistory: [
+          {
+            schoolType: "",
+            schoolName: "",
+            degreeType: "",
+            degreeName: "",
+            majorIn: "",
+            inProcess: "No",
+            startDate: "",
+            endDate: "",
+            degreeDate: "",
+          },
+        ],
+        candidateCertificate: [
+          {
+            name: "",
+            organization: "",
+            issued_date: "",
+            expiry_date: "",
+            logo_base64: "",
+            credential_URL: "",
+            serial_number: "",
+            sortOrder: 1,
+          },
+        ],
+      });
+    }
+  }, [id]);
+
   const handleCreate = async () => {
+    if (!infoData) {
+      toast.error("No data to submit");
+      return;
+    }
     const { emailId, firstName, lastName } = infoData.basicInfo;
     const { totalExperience, city, state, country, executiveSummary } =
       infoData.professionalInfo;
@@ -72,9 +436,9 @@ export default function CreateTalentProfile() {
     try {
       setLoading(true);
       const token = localStorage.getItem("hyqooToken");
-
+      // Use POST for both create and update
       const response = await axios.post(
-        "https://hyqoo.perisync.work/api/v1/hq/talent/profile",
+        `https://hyqoo.perisync.work/api/v1/hq/talent/profile`,
         infoData,
         {
           headers: {
@@ -83,12 +447,15 @@ export default function CreateTalentProfile() {
           },
         }
       );
-      toast.success("Profile created successfully!");
+      if (id) {
+        toast.success("Profile updated successfully!");
+      } else {
+        toast.success("Profile created successfully!");
+      }
       navigate("/dashboard/talent-profile");
-      console.log("Response:", response.data);
     } catch (error) {
-      console.error("Error creating profile:", error);
-      toast.error("Failed to create profile.");
+      console.error("Error submitting profile:", error);
+      toast.error("Failed to submit profile.");
     } finally {
       setLoading(false);
     }
@@ -96,27 +463,27 @@ export default function CreateTalentProfile() {
 
   return (
     <div className="lg:p-6 lg:w-[82%] w-[92%] mx-auto bg-white">
-      {/* Header */}
       <div className="flex items-center justify-between border-b border-gray-200 pb-3">
         <div className="flex gap-2">
           <div className="px-2 py-2 rounded-full hover:bg-gray-100 cursor-pointer">
-            <ArrowLeft className=" text-gray-500" />
+            <ArrowLeft
+              className="text-gray-500"
+              onClick={() => navigate("/dashboard/talent-profile")}
+            />
           </div>
-
           <h1 className="text-gray-700 text-lg font-medium translate-y-1.5">
-            Create Talent Profile
+            {id ? "Edit Talent Profile" : "Create Talent Profile"}
           </h1>
         </div>
         <button
-          className="bg-orange-600 font-semibold hover:bg-orange-700 cursor-pointer text-white px-5 py-2 rounded shadow-lg"
+          className="bg-orange-600 font-semibold hover:bg-orange-700 text-white px-5 py-2 rounded shadow-lg"
           onClick={handleCreate}
           disabled={loading}
         >
-          {loading ? "Creating..." : "Create"}
+          {loading ? (id ? "Updating..." : "Creating...") : id ? "Update" : "Create"}
         </button>
       </div>
 
-      {/* Tabs */}
       <div
         className="flex overflow-auto space-x-8 border-b border-gray-200 mt-2"
         style={{ scrollbarWidth: "none" }}
@@ -136,623 +503,27 @@ export default function CreateTalentProfile() {
         ))}
       </div>
 
-      {/* Tab Content */}
       <div className="mt-6 relative">
-        {activeTab === "Info" && (
-          <InfoForm infoData={infoData} setInfoData={setInfoData} />
-        )}
-        {activeTab === "Skills" && (
-          <Skills infoData={infoData} setInfoData={setInfoData} />
-        )}
-        {activeTab === "Work Experience" && (
-          <WorkExp infoData={infoData} setInfoData={setInfoData} />
-        )}
-        {activeTab === "Education" && (
-          <Education infoData={infoData} setInfoData={setInfoData} />
-        )}
-        {activeTab === "Certificates" && (
-          <Certificates infoData={infoData} setInfoData={setInfoData} />
-        )}
-      </div>
-    </div>
-  );
-}
-
-
-
-
-
-import React from "react";
-
-export default function Skills({ infoData, setInfoData }) {
-  const technicalSkills = infoData.technicalSkills_json || [];
-  const otherSkills = infoData.otherSkills_json || [];
-
-  const handleSkillChange = (type, index, key, value) => {
-    const updated = [...infoData[type]];
-    updated[index][key] = key === "sortOrder" ? Number(value) : value;
-
-    setInfoData((prev) => ({
-      ...prev,
-      [type]: updated,
-    }));
-  };
-
-  const addSkill = (type) => {
-    const updated = [...infoData[type]];
-    updated.push({
-      skillName: "",
-      experience: "",
-      expertiesLevel: "",
-      sortOrder: 0,
-    });
-
-    setInfoData((prev) => ({
-      ...prev,
-      [type]: updated,
-    }));
-  };
-
-  const removeSkill = (type, index) => {
-    const updated = [...infoData[type]];
-    updated.splice(index, 1);
-
-    setInfoData((prev) => ({
-      ...prev,
-      [type]: updated,
-    }));
-  };
-
-  const renderSkillSection = (title, skills, type) => (
-    <div className="bg-white border border-gray-300 rounded-md">
-      <div className="mb-4">
-        <h2 className="text-lg px-6 border-gray-300 font-semibold text-gray-800 border-b py-6">
-          {title}
-        </h2>
-
-        {skills.length === 0 ? (
-          <div>
-            <p className="text-gray-500 text-center py-5">
-              No {title} added.
-            </p>
-            <div className="flex justify-center">
-              <button
-                className="bg-orange-600 cursor-pointer text-white px-4 py-2 rounded hover:bg-orange-700 transition"
-                onClick={() => addSkill(type)}
-              >
-                Add
-              </button>
-            </div>
-          </div>
+        {!infoData ? (
+          <div className="text-gray-500 mt-10">Loading profile data...</div>
         ) : (
-          <div className="space-y-6 px-6 py-4">
-            {skills.map((skill, index) => (
-              <div
-                key={index}
-                className="space-y-4 grid grid-cols-1 md:grid-cols-3 gap-4 relative border-b border-gray-200 p-4 rounded-md"
-              >
-                <button
-                  className="absolute top-5 right-1 cursor-pointer text-gray-400 hover:text-gray-600 text-xl font-bold"
-                  onClick={() => removeSkill(type, index)}
-                >
-                  ×
-                </button>
-
-                <input
-                  type="text"
-                  placeholder="Skill Name"
-                  className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                  value={skill.skillName}
-                  onChange={(e) =>
-                    handleSkillChange(type, index, "skillName", e.target.value)
-                  }
-                />
-
-                <input
-                  type="number"
-                  placeholder="Experience"
-                  className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                  value={skill.experience}
-                  onChange={(e) =>
-                    handleSkillChange(type, index, "experience", e.target.value)
-                  }
-                />
-
-                <select
-                  className="w-full h-[42px] border border-gray-300 rounded px-4 py-2 appearance-none focus:outline-none focus:ring-2 focus:ring-orange-500"
-                  value={skill.expertiesLevel}
-                  onChange={(e) =>
-                    handleSkillChange(type, index, "expertiesLevel", e.target.value)
-                  }
-                >
-                  <option value="">Select Level</option>
-                  <option>Beginner</option>
-                  <option>Intermediate</option>
-                  <option>Advanced</option>
-                </select>
-              </div>
-            ))}
-            <button
-              className="bg-orange-600 w-17 cursor-pointer text-white px-4 py-2 rounded hover:bg-orange-700 transition"
-              onClick={() => addSkill(type)}
-            >
-              Add
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-
-  // Return JSX rendering both skill sections
-  return (
-    <div className="min-h-screen">
-      <div className="mx-auto space-y-8">
-        {/* Technical Skills Section */}
-        {renderSkillSection("Technical Skills", technicalSkills, "technicalSkills_json")}
-
-        {/* Other Skills Section */}
-        {renderSkillSection("Other Skills", otherSkills, "otherSkills_json")}
-      </div>
-    </div>
-  );
-}
-
-
-
-
-import React from "react";
-
-export default function Skills({ infoData, setInfoData }) {
-  const technicalSkills = infoData.technicalSkills_json || [];
-  const otherSkills = infoData.otherSkills_json || [];
-
-  const handleSkillChange = (type, index, key, value) => {
-    const updated = [...infoData[type]];
-    updated[index][key] = key === "sortOrder" ? Number(value) : value;
-
-    setInfoData((prev) => ({
-      ...prev,
-      [type]: updated,
-    }));
-  };
-
-  const addSkill = (type) => {
-    const updated = [...infoData[type]];
-    updated.push({
-      skillName: "",
-      experience: "",
-      expertiesLevel: "",
-      sortOrder: 0,
-    });
-
-    setInfoData((prev) => ({
-      ...prev,
-      [type]: updated,
-    }));
-  };
-
-  const removeSkill = (type, index) => {
-    const updated = [...infoData[type]];
-    updated.splice(index, 1);
-
-    setInfoData((prev) => ({
-      ...prev,
-      [type]: updated,
-    }));
-  };
-
-  return (
-    <div className="min-h-screen">
-      <div className="mx-auto space-y-8">
-        {/* Technical Skills Section */}
-        <div className="bg-white border border-gray-300 rounded-md">
-          <h2 className="text-lg px-6 border-gray-300 font-semibold text-gray-800 border-b py-6">
-            Technical Skills
-          </h2>
-
-          {technicalSkills.length === 0 ? (
-            <div>
-              <p className="text-gray-500 text-center py-5">
-                No Technical Skills added.
-              </p>
-              <div className="flex justify-center">
-                <button
-                  className="bg-orange-600 cursor-pointer text-white px-4 py-2 rounded hover:bg-orange-700 transition"
-                  onClick={() => addSkill("technicalSkills_json")}
-                >
-                  Add
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-6 px-6 py-4">
-              {technicalSkills.map((skill, index) => (
-                <div
-                  key={index}
-                  className="space-y-4 grid grid-cols-1 md:grid-cols-3 gap-4 relative border-b border-gray-200 p-4 rounded-md"
-                >
-                  <button
-                    className="absolute top-5 right-1 cursor-pointer text-gray-400 hover:text-gray-600 text-xl font-bold"
-                    onClick={() => removeSkill("technicalSkills_json", index)}
-                  >
-                    ×
-                  </button>
-
-                  <input
-                    type="text"
-                    placeholder="Skill Name"
-                    className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    value={skill.skillName}
-                    onChange={(e) =>
-                      handleSkillChange(
-                        "technicalSkills_json",
-                        index,
-                        "skillName",
-                        e.target.value
-                      )
-                    }
-                  />
-
-                  <input
-                    type="number"
-                    placeholder="Experience"
-                    className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    value={skill.experience}
-                    onChange={(e) =>
-                      handleSkillChange(
-                        "technicalSkills_json",
-                        index,
-                        "experience",
-                        e.target.value
-                      )
-                    }
-                  />
-
-                  <select
-                    className="w-full h-[42px] border border-gray-300 rounded px-4 py-2 appearance-none focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    value={skill.expertiesLevel}
-                    onChange={(e) =>
-                      handleSkillChange(
-                        "technicalSkills_json",
-                        index,
-                        "expertiesLevel",
-                        e.target.value
-                      )
-                    }
-                  >
-                    <option value="">Select Level</option>
-                    <option>Beginner</option>
-                    <option>Intermediate</option>
-                    <option>Advanced</option>
-                  </select>
-                </div>
-              ))}
-              <button
-                className="bg-orange-600 w-17 cursor-pointer text-white px-4 py-2 rounded hover:bg-orange-700 transition"
-                onClick={() => addSkill("technicalSkills_json")}
-              >
-                Add
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Other Skills Section */}
-        <div className="bg-white border border-gray-300 rounded-md">
-          <h2 className="text-lg px-6 border-gray-300 font-semibold text-gray-800 border-b py-6">
-            Other Skills
-          </h2>
-
-          {otherSkills.length === 0 ? (
-            <div>
-              <p className="text-gray-500 text-center py-5">
-                No Other Skills added.
-              </p>
-              <div className="flex justify-center">
-                <button
-                  className="bg-orange-600 cursor-pointer text-white px-4 py-2 rounded hover:bg-orange-700 transition"
-                  onClick={() => addSkill("otherSkills_json")}
-                >
-                  Add
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-6 px-6 py-4">
-              {otherSkills.map((skill, index) => (
-                <div
-                  key={index}
-                  className="space-y-4 grid grid-cols-1 md:grid-cols-3 gap-4 relative border-b border-gray-200 p-4 rounded-md"
-                >
-                  <button
-                    className="absolute top-5 right-1 cursor-pointer text-gray-400 hover:text-gray-600 text-xl font-bold"
-                    onClick={() => removeSkill("otherSkills_json", index)}
-                  >
-                    ×
-                  </button>
-
-                  <input
-                    type="text"
-                    placeholder="Skill Name"
-                    className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    value={skill.skillName}
-                    onChange={(e) =>
-                      handleSkillChange(
-                        "otherSkills_json",
-                        index,
-                        "skillName",
-                        e.target.value
-                      )
-                    }
-                  />
-
-                  <input
-                    type="number"
-                    placeholder="Experience"
-                    className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    value={skill.experience}
-                    onChange={(e) =>
-                      handleSkillChange(
-                        "otherSkills_json",
-                        index,
-                        "experience",
-                        e.target.value
-                      )
-                    }
-                  />
-
-                  <select
-                    className="w-full h-[42px] border border-gray-300 rounded px-4 py-2 appearance-none focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    value={skill.expertiesLevel}
-                    onChange={(e) =>
-                      handleSkillChange(
-                        "otherSkills_json",
-                        index,
-                        "expertiesLevel",
-                        e.target.value
-                      )
-                    }
-                  >
-                    <option value="">Select Level</option>
-                    <option>Beginner</option>
-                    <option>Intermediate</option>
-                    <option>Advanced</option>
-                  </select>
-                </div>
-              ))}
-              <button
-                className="bg-orange-600 w-17 cursor-pointer text-white px-4 py-2 rounded hover:bg-orange-700 transition"
-                onClick={() => addSkill("otherSkills_json")}
-              >
-                Add
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-
-
-
-
-
-import React from "react";
-
-export default function WorkExp({ infoData, setInfoData }) {
-  const workExperience = infoData.candidateWorkExperience || [];
-
-  const handleChange = (index, key, value) => {
-    const updated = [...workExperience];
-    updated[index][key] = key === "is_remote" ? value === "Yes" : value;
-
-    setInfoData((prev) => ({
-      ...prev,
-      candidateWorkExperience: updated,
-    }));
-  };
-
-  const handleAddClick = () => {
-    const updated = [...workExperience];
-    updated.push({
-      jobTitle: "",
-      positionType: "",
-      companyName: "",
-      location: "",
-      is_remote: false,
-      startDate: "",
-      endDate: "",
-      jobDescription: "",
-    });
-
-    setInfoData((prev) => ({
-      ...prev,
-      candidateWorkExperience: updated,
-    }));
-  };
-
-  const handleRemoveForm = (index) => {
-    const updated = [...workExperience];
-    updated.splice(index, 1);
-
-    setInfoData((prev) => ({
-      ...prev,
-      candidateWorkExperience: updated,
-    }));
-  };
-
-  return (
-    <div className="bg-white border border-gray-300 rounded-md">
-      <div className="mb-4">
-        <h2 className="text-lg px-6 border-gray-300 font-semibold text-gray-800 border-b py-6">
-          Work Experience
-        </h2>
-
-        {workExperience.length === 0 ? (
-          <div>
-            <p className="text-gray-500 text-center py-5">
-              No Work Experience added.
-            </p>
-            <div className="flex justify-center">
-              <button
-                className="bg-orange-600 cursor-pointer text-white px-4 py-2 rounded hover:bg-orange-700 transition"
-                onClick={handleAddClick}
-              >
-                Add
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-6 px-6 py-4">
-            {workExperience.map((exp, index) => (
-              <div
-                key={index}
-                className="p-6 border border-gray-300 rounded-md relative"
-              >
-                <button
-                  className="absolute top-5 right-4 cursor-pointer text-gray-400 hover:text-gray-600 text-xl font-bold"
-                  onClick={() => handleRemoveForm(index)}
-                >
-                  ×
-                </button>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-sm text-gray-600 block mb-1">
-                      Job Title *
-                    </label>
-                    <input
-                      type="text"
-                      value={exp.jobTitle}
-                      onChange={(e) =>
-                        handleChange(index, "jobTitle", e.target.value)
-                      }
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm text-gray-600 block mb-1">
-                      Position Type
-                    </label>
-                    <select
-                      value={exp.positionType}
-                      onChange={(e) =>
-                        handleChange(index, "positionType", e.target.value)
-                      }
-                      className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    >
-                      <option value="">Select Type</option>
-                      <option>Full Time</option>
-                      <option>Part Time</option>
-                      <option>Contract</option>
-                      <option>Internship</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                  <div>
-                    <label className="text-sm text-gray-600 block mb-1">
-                      Company Name *
-                    </label>
-                    <input
-                      type="text"
-                      value={exp.companyName}
-                      onChange={(e) =>
-                        handleChange(index, "companyName", e.target.value)
-                      }
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm text-gray-600 block mb-1">
-                      Location *
-                    </label>
-                    <input
-                      type="text"
-                      value={exp.location}
-                      onChange={(e) =>
-                        handleChange(index, "location", e.target.value)
-                      }
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                  <div>
-                    <label className="text-sm text-gray-600 block mb-1">
-                      Remote *
-                    </label>
-                    <select
-                      value={exp.is_remote ? "Yes" : "No"}
-                      onChange={(e) =>
-                        handleChange(index, "is_remote", e.target.value)
-                      }
-                      className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    >
-                      <option value="">Select</option>
-                      <option value="Yes">Yes</option>
-                      <option value="No">No</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="text-sm text-gray-600 block mb-1">
-                      Start Date *
-                    </label>
-                    <input
-                      type="date"
-                      value={exp.startDate}
-                      onChange={(e) =>
-                        handleChange(index, "startDate", e.target.value)
-                      }
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-sm text-gray-600 block mb-1">
-                      End Date *
-                    </label>
-                    <input
-                      type="date"
-                      value={exp.endDate}
-                      onChange={(e) =>
-                        handleChange(index, "endDate", e.target.value)
-                      }
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="mt-4">
-                  <label className="text-sm text-gray-600 block mb-1">
-                    Job Description *
-                  </label>
-                  <textarea
-                    rows={4}
-                    value={exp.jobDescription}
-                    onChange={(e) =>
-                      handleChange(index, "jobDescription", e.target.value)
-                    }
-                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
-                  ></textarea>
-                </div>
-              </div>
-            ))}
-
-            {/* Add Button */}
-            <button
-              className="bg-orange-600 w-17 cursor-pointer text-white px-4 py-2 rounded hover:bg-orange-700 transition"
-              onClick={handleAddClick}
-            >
-              Add
-            </button>
-          </div>
+          <>
+            {activeTab === "Info" && (
+              <InfoForm infoData={infoData} setInfoData={setInfoData} />
+            )}
+            {activeTab === "Skills" && (
+              <Skills infoData={infoData} setInfoData={setInfoData} />
+            )}
+            {activeTab === "Work Experience" && (
+              <WorkExp infoData={infoData} setInfoData={setInfoData} />
+            )}
+            {activeTab === "Education" && (
+              <Education infoData={infoData} setInfoData={setInfoData} />
+            )}
+            {activeTab === "Certificates" && (
+              <Certificates infoData={infoData} setInfoData={setInfoData} />
+            )}
+          </>
         )}
       </div>
     </div>
@@ -761,37 +532,263 @@ export default function WorkExp({ infoData, setInfoData }) {
 
 
 
-import React, { useState } from "react";
 
-export default function ProfileImageUpload({ handleFileChange }) {
-  const [fileSelected, setFileSelected] = useState(false);
+import React, { useEffect, useState } from "react";
+import InfoForm from "../pages/InfoForm";
+import Skills from "../pages/Skills";
+import WorkExp from "../pages/WorkExp";
+import Education from "../pages/Education";
+import Certificates from "../pages/Certificates";
+import { toast } from "react-toastify";
+import axios from "axios";
+import { ArrowLeft } from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
 
-  const onFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setFileSelected(true);
-      handleFileChange("basicInfo", "profileImageBase64", file);
-    } else {
-      setFileSelected(false);
+const tabs = ["Info", "Skills", "Work Experience", "Education", "Certificates"];
+
+export default function CreateTalentProfile() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const isViewMode = !!id; // true if viewing/editing existing profile
+
+  const [activeTab, setActiveTab] = useState("Info");
+  const [loading, setLoading] = useState(false);
+  const [infoData, setInfoData] = useState(null);
+
+  const defaultInfoData = {
+    basicInfo: {
+      emailId: "",
+      firstName: "",
+      middleName: "",
+      lastName: "",
+      profileImageBase64: "",
+    },
+    professionalInfo: {
+      designation: "",
+      totalExperience: "",
+      city: "",
+      state: "",
+      country: "",
+      executiveSummary: "",
+    },
+    technicalSkills_json: [
+      { skillName: "", experience: "", expertiesLevel: "", sortOrder: 0 },
+    ],
+    otherSkills_json: [
+      { skillName: "", experience: "", expertiesLevel: "", sortOrder: 0 },
+    ],
+    candidateWorkExperience: [
+      {
+        jobTitle: "",
+        positionType: "",
+        companyName: "",
+        location: "",
+        is_remote: false,
+        startDate: "",
+        endDate: "",
+        jobDescription: "",
+      },
+    ],
+    candidateEducationalHistory: [
+      {
+        schoolType: "",
+        schoolName: "",
+        degreeType: "",
+        degreeName: "",
+        majorIn: "",
+        inProcess: "No",
+        startDate: "",
+        endDate: "",
+        degreeDate: "",
+      },
+    ],
+    candidateCertificate: [
+      {
+        name: "",
+        organization: "",
+        issued_date: "",
+        expiry_date: "",
+        logo_base64: "",
+        credential_URL: "",
+        serial_number: "",
+        sortOrder: 1,
+      },
+    ],
+  };
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        setLoading(true);
+        const token = localStorage.getItem("hyqooToken");
+
+        if (!id) {
+          setInfoData(defaultInfoData);
+        } else {
+          const res = await axios.get(
+            "https://hyqoo.perisync.work/api/v1/hq/talent/profile/view",
+            {
+              params: { id },
+              headers: { Authorization: `Bearer ${token}` },
+            }
+          );
+          setInfoData(res.data || defaultInfoData);
+        }
+      } catch (err) {
+        console.error("Failed to fetch profile:", err);
+        toast.error("Could not load profile data.");
+        setInfoData(defaultInfoData);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, [id]);
+
+  const handleCreate = async () => {
+    if (!infoData?.basicInfo || !infoData?.professionalInfo) {
+      toast.error("Profile data is incomplete.");
+      return;
+    }
+
+    const { emailId, firstName, lastName } = infoData.basicInfo;
+    const { totalExperience, city, state, country, executiveSummary } =
+      infoData.professionalInfo;
+
+    if (
+      !emailId ||
+      !firstName ||
+      !lastName ||
+      !totalExperience ||
+      !city ||
+      !state ||
+      !country ||
+      !executiveSummary
+    ) {
+      toast.error("Please fill all required fields.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const token = localStorage.getItem("hyqooToken");
+      await axios.post(
+        "https://hyqoo.perisync.work/api/v1/hq/talent/profile",
+        infoData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      toast.success("Profile saved successfully!");
+      navigate("/dashboard/talent-profile");
+    } catch (error) {
+      console.error("Error saving profile:", error);
+      toast.error("Failed to save profile.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <label className="mt-6 block border border-gray-300 rounded-md py-12 text-center text-gray-500 text-sm cursor-pointer hover:border-orange-600 transition">
-      <input
-        type="file"
-        accept="image/*"
-        onChange={onFileChange}
-        className="w-full cursor-pointer rounded px-3 py-2 text-sm focus:outline-none"
-      />
-      {!fileSelected && (
-        <>
-          <p className="font-medium text-gray-600">Profile Picture</p>
-          <p className="text-xs text-gray-600 mt-1">
-            Drag & drop or click to browse
-          </p>
-        </>
+    <div className="lg:p-6 lg:w-[82%] w-[92%] mx-auto bg-white">
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-gray-200 pb-3">
+        <div className="flex gap-2">
+          <div className="px-2 py-2 rounded-full hover:bg-gray-100 cursor-pointer">
+            <ArrowLeft
+              className="text-gray-500"
+              onClick={() => navigate("/dashboard/talent-profile")}
+            />
+          </div>
+          <h1 className="text-gray-700 text-lg font-medium translate-y-1.5">
+            {isViewMode ? "View Talent Profile" : "Create Talent Profile"}
+          </h1>
+        </div>
+
+        {!isViewMode && (
+          <button
+            className="bg-orange-600 cursor-pointer font-semibold hover:bg-orange-700 text-white px-5 py-2 rounded shadow-lg"
+            onClick={handleCreate}
+            disabled={loading}
+          >
+            Create
+          </button>
+        )}
+      </div>
+
+      {/* Tabs */}
+      <div className="flex overflow-auto space-x-8 border-b border-gray-200 mt-2">
+        {tabs.map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`py-2 px-2 text-md font-medium ${
+              activeTab === tab
+                ? "text-orange-500 border-b-2 border-orange-500"
+                : "text-gray-600 hover:text-orange-400"
+            }`}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      {/* Tabs Content */}
+      {infoData ? (
+        <div className="mt-6 relative">
+          {activeTab === "Info" && (
+            <InfoForm
+              infoData={infoData}
+              setInfoData={setInfoData}
+              isViewMode={isViewMode}
+            />
+          )}
+          {activeTab === "Skills" && (
+            <Skills
+              infoData={infoData}
+              setInfoData={setInfoData}
+              isViewMode={isViewMode}
+            />
+          )}
+          {activeTab === "Work Experience" && (
+            <WorkExp
+              infoData={infoData}
+              setInfoData={setInfoData}
+              isViewMode={isViewMode}
+            />
+          )}
+          {activeTab === "Education" && (
+            <Education
+              infoData={infoData}
+              setInfoData={setInfoData}
+              isViewMode={isViewMode}
+            />
+          )}
+          {activeTab === "Certificates" && (
+            <Certificates
+              infoData={infoData}
+              setInfoData={setInfoData}
+              isViewMode={isViewMode}
+            />
+          )}
+        </div>
+      ) : (
+        <div className="text-center text-gray-500 mt-6">
+          Loading profile data...
+        </div>
       )}
-    </label>
+    </div>
   );
 }
+
+<input
+  type="text"
+  value={infoData.basicInfo.firstName}
+  onChange={(e) => handleChange("basicInfo", "firstName", e.target.value)}
+  disabled={isViewMode}
+/>

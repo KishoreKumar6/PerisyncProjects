@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-export default function SkillsPage({ infoData, setInfoData }) {
+export default function SkillsPage({ infoData, setInfoData, isViewMode }) {
   const technicalSkills = infoData.technicalSkills_json;
   const otherSkills = infoData.otherSkills_json;
 
@@ -48,7 +48,7 @@ export default function SkillsPage({ infoData, setInfoData }) {
   };
 
   return (
-    <div className="min-h-screen">
+    <div>
       <div className="mx-auto space-y-8">
         {/* Technical Skills Section */}
         <div className="bg-white border border-gray-300 rounded-md">
@@ -81,6 +81,7 @@ export default function SkillsPage({ infoData, setInfoData }) {
                     <button
                       className="absolute top-5 right-1 cursor-pointer text-gray-400 hover:text-gray-600 text-xl font-bold"
                       onClick={() => removeSkill("technicalSkills_json", index)}
+                      disabled={isViewMode}
                     >
                       ×
                     </button>
@@ -90,6 +91,7 @@ export default function SkillsPage({ infoData, setInfoData }) {
                       placeholder="Skill Name"
                       className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                       value={skill.skillName}
+                      disabled={isViewMode}
                       onChange={(e) =>
                         handleSkillChange(
                           "technicalSkills_json",
@@ -105,6 +107,7 @@ export default function SkillsPage({ infoData, setInfoData }) {
                       placeholder="Experience"
                       className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                       value={skill.experience}
+                      disabled={isViewMode}
                       onChange={(e) =>
                         handleSkillChange(
                           "technicalSkills_json",
@@ -118,6 +121,7 @@ export default function SkillsPage({ infoData, setInfoData }) {
                     <select
                       className="w-full h-[42px] border border-gray-300 rounded px-4 py-2 appearance-none focus:outline-none focus:ring-2 focus:ring-orange-500"
                       value={skill.expertiesLevel}
+                      disabled={isViewMode}
                       onChange={(e) =>
                         handleSkillChange(
                           "technicalSkills_json",
@@ -137,6 +141,7 @@ export default function SkillsPage({ infoData, setInfoData }) {
                 <button
                   className="bg-orange-600 w-17 cursor-pointer text-white px-4 py-2 rounded hover:bg-orange-700 transition"
                   onClick={() => addSkill("technicalSkills_json")}
+                  disabled={isViewMode}
                 >
                   Add
                 </button>
@@ -176,6 +181,7 @@ export default function SkillsPage({ infoData, setInfoData }) {
                     <button
                       className="absolute top-5 right-1 cursor-pointer text-gray-400 hover:text-gray-600 text-xl font-bold"
                       onClick={() => removeSkill("otherSkills_json", index)}
+                      disabled={isViewMode}
                     >
                       ×
                     </button>
@@ -185,6 +191,7 @@ export default function SkillsPage({ infoData, setInfoData }) {
                       placeholder="Skill Name"
                       className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                       value={skill.skillName}
+                      disabled={isViewMode}
                       onChange={(e) =>
                         handleSkillChange(
                           "otherSkills_json",
@@ -200,6 +207,7 @@ export default function SkillsPage({ infoData, setInfoData }) {
                       placeholder="Experience"
                       className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                       value={skill.experience}
+                      disabled={isViewMode}
                       onChange={(e) =>
                         handleSkillChange(
                           "otherSkills_json",
@@ -213,6 +221,7 @@ export default function SkillsPage({ infoData, setInfoData }) {
                     <select
                       className="w-full h-[42px] border border-gray-300 rounded px-4 py-2 appearance-none focus:outline-none focus:ring-2 focus:ring-orange-500"
                       value={skill.expertiesLevel}
+                      disabled={isViewMode}
                       onChange={(e) =>
                         handleSkillChange(
                           "otherSkills_json",
@@ -232,6 +241,7 @@ export default function SkillsPage({ infoData, setInfoData }) {
                 <button
                   className="bg-orange-600 w-17 cursor-pointer text-white px-4 py-2 rounded hover:bg-orange-700 transition"
                   onClick={() => addSkill("otherSkills_json")}
+                  disabled={isViewMode}
                 >
                   Add
                 </button>

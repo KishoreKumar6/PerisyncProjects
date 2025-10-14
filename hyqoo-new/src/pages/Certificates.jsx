@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-const Certificates = ({ infoData, setInfoData }) => {
+const Certificates = ({ infoData, setInfoData, isViewMode }) => {
   const forms = infoData.candidateCertificate;
 
   console.log("forms", forms.length);
@@ -96,6 +96,7 @@ const Certificates = ({ infoData, setInfoData }) => {
                   </label>
                   <input
                     type="text"
+                    disabled={isViewMode}
                     value={form.name}
                     onChange={(e) =>
                       handleChange(index, "name", e.target.value)
@@ -110,6 +111,7 @@ const Certificates = ({ infoData, setInfoData }) => {
                   <input
                     type="text"
                     value={form.organization}
+                    disabled={isViewMode}
                     onChange={(e) =>
                       handleChange(index, "organization", e.target.value)
                     }
@@ -125,6 +127,7 @@ const Certificates = ({ infoData, setInfoData }) => {
                   </label>
                   <input
                     type="date"
+                    disabled={isViewMode}
                     value={form.issued_date}
                     onChange={(e) =>
                       handleChange(index, "issued_date", e.target.value)
@@ -139,6 +142,7 @@ const Certificates = ({ infoData, setInfoData }) => {
                   <input
                     type="date"
                     value={form.expiry_date}
+                    disabled={isViewMode}
                     onChange={(e) =>
                       handleChange(index, "expiry_date", e.target.value)
                     }
@@ -155,6 +159,7 @@ const Certificates = ({ infoData, setInfoData }) => {
                   <input
                     type="file"
                     accept="image/*"
+                    disabled={isViewMode}
                     onChange={(e) => handleFileChange(index, e.target.files[0])}
                     className="w-full cursor-pointer border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
                   />
@@ -167,6 +172,7 @@ const Certificates = ({ infoData, setInfoData }) => {
                   <input
                     type="text"
                     value={form.credential_URL}
+                    disabled={isViewMode}
                     onChange={(e) =>
                       handleChange(index, "credential_URL", e.target.value)
                     }
@@ -183,6 +189,7 @@ const Certificates = ({ infoData, setInfoData }) => {
                   <input
                     type="text"
                     value={form.serial_number}
+                    disabled={isViewMode}
                     onChange={(e) =>
                       handleChange(index, "serial_number", e.target.value)
                     }
@@ -195,6 +202,7 @@ const Certificates = ({ infoData, setInfoData }) => {
                 <button
                   className="cursor-pointer text-orange-600 py-1 hover:bg-orange-50 text-md border border-orange-600 px-3 rounded-md mt-3"
                   onClick={() => handleRemoveForm(index)}
+                  disabled={isViewMode}
                 >
                   Remove
                 </button>
@@ -207,6 +215,7 @@ const Certificates = ({ infoData, setInfoData }) => {
               <button
                 className="bg-orange-600 text-white px-4 py-2 rounded hover:bg-orange-700 transition cursor-pointer"
                 onClick={handleAddClick}
+                disabled={isViewMode}
               >
                 Add
               </button>

@@ -7,6 +7,7 @@ import "react-toastify/dist/ReactToastify.css";
 import TeamManagement from "./components/TeamManagement";
 import TalentProfiles from "./components/TalentProfiles";
 import AddProfile from "./components/AddProfile";
+import Blogs from "./components/Blogs";
 
 function App() {
   return (
@@ -18,6 +19,15 @@ function App() {
           <Route path="team-management" element={<TeamManagement />} />
           <Route path="talent-profile" element={<TalentProfiles />} />
           <Route path="talent-profile/create" element={<AddProfile />} />
+          <Route
+            path="/dashboard/talent-profile/update/:id"
+            element={<AddProfile />}
+          />
+          <Route
+            path="/dashboard/talent-profile/view/:id"
+            element={<AddProfile />}
+          />
+          <Route path="blogs" element={<Blogs />} />
         </Route>
       </Routes>
 

@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { EllipsisVertical, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  EllipsisVertical,
+  ChevronLeft,
+  ChevronRight,
+  Lock,
+} from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -9,10 +14,11 @@ export default function TalentProfiles() {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [activeActionId, setActiveActionId] = useState(null);
+  const navigate = useNavigate();
 
   console.log("activve id", activeActionId);
 
-  const totalPages = 7;
+  const totalPages = 6;
   console.log("currentpage", currentPage);
 
   useEffect(() => {
@@ -81,22 +87,100 @@ export default function TalentProfiles() {
     }
   };
 
+  const handleUpdate = (id) => {
+    navigate(`/dashboard/talent-profile/update/${id}`);
+  };
+
+  const handleLock = async (id, currentLockState) => {
+    try {
+      const token = localStorage.getItem("hyqooToken");
+
+      const response = await axios.put(
+        `https://hyqoo.periosync.work/api/v1/hq/talent/profile/toggle/lock`,
+        {
+          id,
+          lock: !currentLockState,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      toast.success(
+        !currentLockState
+          ? "Profile Locked Successfully!"
+          : "Profile Unlocked Successfully!"
+      );
+
+      setProfiles((prev) =>
+        prev.map((profile) =>
+          profile.basicInfo.id === id
+            ? { ...profile, accLock: !currentLockState }
+            : profile
+        )
+      );
+
+      setActiveActionId(null);
+    } catch (error) {
+      console.error("Error toggling lock:", error);
+      toast.error("Failed to toggle lock.");
+    }
+  };
+
+  const handlePublish = async (email, currentPublishState) => {
+    console.log(currentPublishState);
+    try {
+      const token = localStorage.getItem("hyqooToken");
+
+      const response = await axios.put(
+        `https://hyqoo.perisync.work/api/v1/hq/talent/profile/toggle/publish`,
+        {
+          email: email,
+          publish: !currentPublishState,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      toast.success(
+        !currentPublishState
+          ? "Profile Published Successfully!"
+          : "Profile UnPublished Successfully!"
+      );
+
+      setProfiles((prev) =>
+        prev.map((profile) =>
+          profile.basicInfo.emailId === email
+            ? { ...profile, publish: !currentPublishState }
+            : profile
+        )
+      );
+
+      setActiveActionId(null);
+    } catch (error) {
+      console.error("Error toggling publish:", error);
+      toast.error("Failed to toggle publish.");
+    }
+  };
+
   // https://hyqoo.perisync.work/api/v1/hq/talent/profile?email=adithyakapoor@gmail.com
+// w-78
 
   return (
-    <div className="mx-4 lg:w-[78%]  w-[93%] lg:mt-0 mt-15 lg:mx-auto">
+    <div className="mx-4 2xl:w-[78%] lg:[90%] w-[93%] lg:mt-0 lg:mx-auto">
       <div className=" bg-white rounded-lg border   border-gray-200">
         <div className="px-6 py-6 flex justify-between  items-center">
           <h2 className="text-lg font-semibold">Talent Profiles</h2>
-          <button className="bg-orange-600 shadow-lg font-semibold hover:bg-orange-700 cursor-pointer text-white px-4 py-2 rounded-md">
+          <div className="bg-orange-600 shadow-lg font-semibold hover:bg-orange-700 cursor-pointer text-white px-4 py-2 rounded-md">
             <NavLink to="/dashboard/talent-profile/create">
               Add New Profile
             </NavLink>{" "}
-          </button>
+          </div>
         </div>
 
         {loading ? (
-          <p className="text-gray-500">Loading profiles...</p>
+          <p className="text-gray-500 text-center mt-50">Loading profiles...</p>
         ) : (
           <div>
             <div
@@ -108,6 +192,9 @@ export default function TalentProfiles() {
                   <tr className="overflow-y-auto">
                     <th className="px-8 py-6 text-left border-r border-gray-200">
                       ID
+                    </th>
+                    <th className="px-8 py-6 text-left border-r border-gray-200">
+                      Lock
                     </th>
                     <th className="px-4 py-2 min-w-50  text-left border-l border-gray-200">
                       Name
@@ -142,6 +229,14 @@ export default function TalentProfiles() {
                         className="border-t overflow-y-auto last:border-b border-gray-200 hover:bg-gray-50 transition-all"
                       >
                         <td className="px-8 py-2">{basic.id}</td>
+                        <td className="px-8 py-2">
+                          {profile.accLock && (
+                            <div>
+                              {" "}
+                              <Lock className="text-orange-600" size={18} />
+                            </div>
+                          )}{" "}
+                        </td>
                         <td className="px-4 py-2 flex items-center gap-3">
                           {basic.profilePic ? (
                             <img
@@ -229,20 +324,49 @@ export default function TalentProfiles() {
                           </div>
                           <div className="z-50 absolute right-2">
                             {activeActionId === basic.id && (
-                              <div className="h-40 border text-center px-2 py-2 rounded bg-white border-gray-200 w-25">
-                                <div className="hover:bg-gray-100 py-1 rounded-md cursor-pointer">
+                              <div className="h-50 border text-left px-2 py-2 rounded bg-white border-gray-200 w-30">
+                                <div
+                                  className="hover:bg-gray-100 py-1 px-1 cursor-pointer"
+                                  onClick={() =>
+                                    navigate(
+                                      `/dashboard/talent-profile/view/${basic.id}`
+                                    )
+                                  }
+                                >
                                   View
                                 </div>
-                                <div className="hover:bg-gray-100 py-1 rounded-md cursor-pointer mt-2">
+                                <div
+                                  className="hover:bg-gray-100 py-1  px-1 cursor-pointer mt-2"
+                                  onClick={() => handleUpdate(basic.id)}
+                                >
                                   Update
                                 </div>
 
-                                <div className="hover:bg-gray-100 mt-2 py-1 rounded-md cursor-pointer">
-                                  Lock
+                                <div
+                                  className="hover:bg-gray-100 mt-2 py-1 px-1 cursor-pointer"
+                                  onClick={() =>
+                                    handlePublish(
+                                      basic.emailId,
+                                      profile.publish
+                                    )
+                                  }
+                                >
+                                  {profile.publish
+                                    ? "UnPublished"
+                                    : "Published"}
                                 </div>
 
                                 <div
-                                  className="hover:bg-gray-100 mt-2 py-1 rounded-md cursor-pointer"
+                                  className="hover:bg-gray-100 mt-2 py-1 px-1 cursor-pointer"
+                                  onClick={() =>
+                                    handleLock(basic.id, profile.accLock)
+                                  }
+                                >
+                                  {profile.accLock ? "Unlock" : "Lock"}
+                                </div>
+
+                                <div
+                                  className="hover:bg-gray-100 mt-2 py-1 px-1 cursor-pointer"
                                   onClick={() => handleDelete(basic.emailId)}
                                 >
                                   Delete

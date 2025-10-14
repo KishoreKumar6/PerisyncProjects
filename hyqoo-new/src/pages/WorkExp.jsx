@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function WorkExp({ infoData, setInfoData }) {
+export default function WorkExp({ infoData, setInfoData, isViewMode }) {
   const workExperience = infoData.candidateWorkExperience;
 
   console.log("workExperience", workExperience.length);
@@ -86,6 +86,7 @@ export default function WorkExp({ infoData, setInfoData }) {
                     <input
                       type="text"
                       value={exp.jobTitle}
+                      disabled={isViewMode}
                       onChange={(e) =>
                         handleChange(index, "jobTitle", e.target.value)
                       }
@@ -98,6 +99,7 @@ export default function WorkExp({ infoData, setInfoData }) {
                     </label>
                     <select
                       value={exp.positionType}
+                      disabled={isViewMode}
                       onChange={(e) =>
                         handleChange(index, "positionType", e.target.value)
                       }
@@ -120,6 +122,7 @@ export default function WorkExp({ infoData, setInfoData }) {
                     <input
                       type="text"
                       value={exp.companyName}
+                      disabled={isViewMode}
                       onChange={(e) =>
                         handleChange(index, "companyName", e.target.value)
                       }
@@ -133,6 +136,7 @@ export default function WorkExp({ infoData, setInfoData }) {
                     <input
                       type="text"
                       value={exp.location}
+                      disabled={isViewMode}
                       onChange={(e) =>
                         handleChange(index, "location", e.target.value)
                       }
@@ -148,6 +152,7 @@ export default function WorkExp({ infoData, setInfoData }) {
                     </label>
                     <select
                       value={exp.is_remote ? "Yes" : "No"}
+                      disabled={isViewMode}
                       onChange={(e) =>
                         handleChange(index, "is_remote", e.target.value)
                       }
@@ -165,6 +170,7 @@ export default function WorkExp({ infoData, setInfoData }) {
                     </label>
                     <input
                       type="date"
+                      disabled={isViewMode}
                       value={exp.startDate}
                       onChange={(e) =>
                         handleChange(index, "startDate", e.target.value)
@@ -179,6 +185,7 @@ export default function WorkExp({ infoData, setInfoData }) {
                     </label>
                     <input
                       type="date"
+                      disabled={isViewMode}
                       value={exp.endDate}
                       onChange={(e) =>
                         handleChange(index, "endDate", e.target.value)
@@ -194,6 +201,7 @@ export default function WorkExp({ infoData, setInfoData }) {
                   </label>
                   <textarea
                     rows={4}
+                    disabled={isViewMode}
                     value={exp.jobDescription}
                     onChange={(e) =>
                       handleChange(index, "jobDescription", e.target.value)
@@ -204,6 +212,7 @@ export default function WorkExp({ infoData, setInfoData }) {
                 <div className="text-end">
                   <button
                     className="cursor-pointer text-orange-600 py-1 hover:bg-orange-50 text-md border border-orange-600 px-3 rounded-md mt-3"
+                    disabled={isViewMode}
                     onClick={() => handleRemoveForm(index)}
                   >
                     Remove
@@ -215,6 +224,7 @@ export default function WorkExp({ infoData, setInfoData }) {
             <button
               className="bg-orange-600 w-17 cursor-pointer text-white px-4 py-2 rounded hover:bg-orange-700 transition"
               onClick={handleAddClick}
+              disabled={isViewMode}
             >
               Add
             </button>

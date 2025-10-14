@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function InfoForm({ infoData, setInfoData }) {
+function InfoForm({ infoData, setInfoData, isViewMode }) {
   const [fileSelected, setFileSelected] = useState(false);
 
   const handleChange = (obj, key, value) => {
@@ -62,6 +62,7 @@ function InfoForm({ infoData, setInfoData }) {
               type="text"
               className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
               value={infoData.basicInfo.firstName}
+              disabled={isViewMode}
               onChange={(e) =>
                 handleChange("basicInfo", "firstName", e.target.value)
               }
@@ -75,6 +76,7 @@ function InfoForm({ infoData, setInfoData }) {
               type="text"
               className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
               value={infoData.basicInfo.middleName}
+              disabled={isViewMode}
               onChange={(e) =>
                 handleChange("basicInfo", "middleName", e.target.value)
               }
@@ -88,6 +90,7 @@ function InfoForm({ infoData, setInfoData }) {
               type="text"
               className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
               value={infoData.basicInfo.lastName}
+              disabled={isViewMode}
               onChange={(e) =>
                 handleChange("basicInfo", "lastName", e.target.value)
               }
@@ -101,6 +104,7 @@ function InfoForm({ infoData, setInfoData }) {
             type="email"
             className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
             value={infoData.basicInfo.emailId}
+            disabled={isViewMode}
             onChange={(e) =>
               handleChange("basicInfo", "emailId", e.target.value)
             }
@@ -113,6 +117,7 @@ function InfoForm({ infoData, setInfoData }) {
             <input
               type="file"
               accept="image/*"
+              disabled={isViewMode}
               onChange={(e) => {
                 handleFileChange(
                   "basicInfo",
@@ -162,6 +167,7 @@ function InfoForm({ infoData, setInfoData }) {
               type="text"
               className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
               value={infoData.professionalInfo.designation}
+              disabled={isViewMode}
               onChange={(e) =>
                 handleChange("professionalInfo", "designation", e.target.value)
               }
@@ -175,6 +181,7 @@ function InfoForm({ infoData, setInfoData }) {
               type="number"
               className="w-full border-gray-300 border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
               value={infoData.professionalInfo.totalExperience}
+              disabled={isViewMode}
               onChange={(e) =>
                 handleChange(
                   "professionalInfo",
@@ -193,6 +200,7 @@ function InfoForm({ infoData, setInfoData }) {
               type="text"
               className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
               value={infoData.professionalInfo.city}
+              disabled={isViewMode}
               onChange={(e) =>
                 handleChange("professionalInfo", "city", e.target.value)
               }
@@ -204,6 +212,7 @@ function InfoForm({ infoData, setInfoData }) {
               type="text"
               className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
               value={infoData.professionalInfo.state}
+              disabled={isViewMode}
               onChange={(e) =>
                 handleChange("professionalInfo", "state", e.target.value)
               }
@@ -217,6 +226,7 @@ function InfoForm({ infoData, setInfoData }) {
               type="text"
               className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"
               value={infoData.professionalInfo.country}
+              disabled={isViewMode}
               onChange={(e) =>
                 handleChange("professionalInfo", "country", e.target.value)
               }
@@ -231,6 +241,7 @@ function InfoForm({ infoData, setInfoData }) {
           <textarea
             rows={4}
             value={infoData.professionalInfo.executiveSummary}
+            disabled={isViewMode}
             onChange={(e) =>
               handleChange(
                 "professionalInfo",

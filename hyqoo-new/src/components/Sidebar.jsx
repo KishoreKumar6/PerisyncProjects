@@ -15,7 +15,6 @@ import {
   AlertCircle,
   Sun,
   LogOut,
-  SidebarOpen,
   X,
 } from "lucide-react";
 import { toast } from "react-toastify";
@@ -72,7 +71,7 @@ export default function Sidebar() {
 
   return (
     <>
-      <div className="lg:hidden p-4 h-15 ">
+      <div className="lg:hidden p-4 lg:h-15 ">
         <button
           onClick={() => setIsSidebarOpen(true)}
           className="text-gray-700 cursor-pointer hover:text-orange-600"
