@@ -6,6 +6,8 @@ import {
   BookOpenText,
   CirclePause,
   Trash,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -21,7 +23,7 @@ const Submission = () => {
   useEffect(() => {
     const fetchList = async () => {
       const token =
-        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA1MDk1NDMsImlhdCI6MTc2MDMyOTU0M30.bsZ-2SFqKbQjwVSNiCo7MQcTqykiQyDSWXqCVGPKH0p_jsTT76hF30eeyDoiKAMKci8xmSjziaXkdICw8XlK1g";
+        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
       try {
         const res = await axios.get(
           `https://dev-api.zunoy.com/api/v1/zf/project/322/form/submissions?page=1&size=10&id=${id}&searchKey=&category=inbox&filter=0&timezone=Asia/Kolkata`,
@@ -51,6 +53,20 @@ const Submission = () => {
     return message.includes(search) || email.includes(search);
   });
 
+  const getHoursAgo = (timestamp) => {
+    const created = new Date(timestamp);
+    const now = new Date();
+    const diffMs = now - created;
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffHours / 24);
+
+    if (diffHours < 1) return "Just now";
+    if (diffHours === 1) return "1 hour ago";
+    if (diffHours < 24) return `${diffHours} hours ago`;
+    if (diffDays === 1) return "1 day ago";
+    return `${diffDays} days ago`;
+  };
+
   return (
     <div>
       <div className="border relative py-2 border-gray-200 rounded-md">
@@ -60,11 +76,10 @@ const Submission = () => {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`relative cursor-pointer px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${
-                activeTab === tab
-                  ? "text-blue-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
-                  : "text-gray-500 hover:text-gray-700"
-              }`}
+              className={`relative cursor-pointer px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${activeTab === tab
+                ? "text-blue-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
+                : "text-gray-500 hover:text-gray-700"
+                }`}
             >
               <div className="flex items-center gap-2">
                 <span>{tab}</span>
@@ -79,21 +94,21 @@ const Submission = () => {
         </div>
 
         {/* Search */}
-        <div className="lg:flex space-y-3 lg:space-y-0 gap-4 items-center mb-4 px-6">
+        <div className="sm:flex space-y-3 lg:space-y-0 gap-4 items-center mb-4 px-6">
           <input
             type="text"
             placeholder="Search by message or email"
-            className="border border-gray-300 rounded-lg px-4 py-2 w-full sm:w-2/3"
+            className="border border-gray-300 rounded-lg px-4 py-2 w-full"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
 
-          <select className="border text-center font-bold cursor-pointer bg-blue-500 text-white border-gray-300 rounded-lg px-4 w-full sm:w-2/3 lg:w-1/5 py-3">
+          <select className="border text-center font-bold cursor-pointer bg-[#0a66c2] text-white border-gray-300 rounded-lg px-4 sm:w-fit w-full py-3">
             <option>Options</option>
             <option>Submission Only</option>
             <option>No Submission yet</option>
           </select>
-          <select className="border cursor-pointer border-gray-300 rounded-lg px-4 py-3 w-full sm:w-2/3  lg:w-1/5 text-gray-700">
+          <select className="border cursor-pointer border-[#0a66c2] rounded-lg px-4 py-3 sm:w-fit w-full text-[#0a66c2]">
             <option>All Time</option>
           </select>
         </div>
@@ -104,13 +119,13 @@ const Submission = () => {
             <table className="w-full text-left border-collapse cursor-pointer">
               <thead className="bg-gray-100 text-gray-700 cursor-pointer">
                 <tr className="cursor-pointer">
-                  <th className="py-3 px-4">ID</th>
-                  <th className="py-3 px-4">Message</th>
-                  <th className="py-3 px-4">ProjectId</th>
-                  <th className="py-3 px-4 ">Submitted By</th>
-                  <th className="py-3 px-4">Submitted At</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Action</th>
+                  <th className="py-3 px-4 text-sm">ID</th>
+                  <th className="py-3 px-4 text-sm">Message</th>
+                  <th className="py-3 px-4 text-sm">ProjectId</th>
+                  <th className="py-3 px-4 text-sm">Submitted At</th>
+                  <th className="py-3 px-4 text-sm">Submitted By</th>
+                  <th className="py-3 px-4 text-sm">Submitted At</th>
+                  <th className="py-3 px-4 text-sm">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -118,29 +133,43 @@ const Submission = () => {
                   <tr
                     key={i}
                     className="border-t border-gray-200 hover:bg-gray-50 transition-all text-gray-700"
+                    onClick={() => navigate(`/submission/view/${item.id}`)}
                   >
-                    <td className="py-3 px-4">{item?.data?.formId}</td>
-                    <td className="py-3 px-4 truncate max-w-50">
+                    <td className="py-6 px-4 text-sm">{item?.data?.formId}</td>
+                    {/* <td className="py-3 px-4 text-sm truncate max-w-40">
                       {item?.data?.message}
+                    </td> */}
+                    <td className="py-5 px-4 text-sm max-w-40 line-clamp-1 overflow-hidden text-ellipsis"
+                      style={{ scrollbarWidth: "none" }}>
+                      {item?.data?.message}
+
                     </td>
-                    <td className="py-3 px-4">{item?.data?.projectId}</td>
-                    <td className="py-3 px-4">
-                      {item?.data?.submittedBy?.email || "N/A"}
+
+                    <td className="py-3 text-sm px-4 w-40">{item?.data?.projectId}</td>
+                    <td className="py-3 px-4 text-sm capitalize">
+                      <span className=" py-1 ">
+                        {item?.data?.submittedAt || "N/A"}
+                      </span>
                     </td>
+
+                    <td className="py-3 px-4 max-w-40 ">
+                      <pre className="text-sm text-gray-700 truncate">
+                        {JSON.stringify(item?.data?.submittedBy, null)}
+                      </pre>
+                    </td>
+
                     <td className="py-3 px-4 shrink-0 min-w-40 max-w-50">
-                      {new Date(item.data.submittedAt).toLocaleString("en-US", {
+                      <p className="text-sm"> {new Date(item.data.submittedAt).toLocaleString("en-US", {
                         month: "short",
                         day: "numeric",
                         year: "numeric",
                         hour: "numeric",
                         minute: "numeric",
-                      })}
+                      })}</p>
+
+                      <p className="text-xs">{getHoursAgo(item.data.submittedAt)}</p>
                     </td>
-                    <td className="py-3 px-4 capitalize">
-                      <span className="bg-blue-100 text-blue-600 px-2 py-1 rounded-full text-xs">
-                        {item?.data?.status || "N/A"}
-                      </span>
-                    </td>
+
                     <td className="py-3 px-4 ">
                       <div className="hover:bg-gray-300 w-fit py-1 cursor-pointer mx-auto rounded-full px-1">
                         <EllipsisVertical
@@ -175,12 +204,15 @@ const Submission = () => {
             </table>
 
             {/* Pagination Info */}
-            <div className="flex justify-end gap-3 items-center p-4 text-sm text-gray-500">
+            <div className="flex justify-end gap-3 items-center p-4 text-sm text-gray-500 border-t border-gray-300">
               <span>Rows per page: 10</span>
               <span>
                 1 - {filteredList.length} of {filteredList.length}
               </span>
+              <div><ChevronLeft size={18} /></div>
+              <div><ChevronRight size={18} /></div>
             </div>
+
           </div>
         ) : (
           <div className="flex flex-col text-center items-center py-10 justify-center">

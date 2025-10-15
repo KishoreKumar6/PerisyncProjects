@@ -14,7 +14,7 @@ const Notify = () => {
           responsive across your preferred communication channels.
         </p>
         <div className="text-center mt-5">
-          <button className="border rounded-md px-3 py-1 bg-blue-500 text-white font-bold">
+          <button className="border rounded-md px-4 py-2 bg-[#0a66c2] hover:bg-blue-900 cursor-pointer text-white font-bold">
             Add Integration
           </button>
         </div>

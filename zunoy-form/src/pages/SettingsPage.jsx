@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { Crown } from "lucide-react";
 import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+
 
 const FormSettings = ({ data, setData }) => {
   const [formName, setFormName] = useState("");
@@ -13,7 +14,7 @@ const FormSettings = ({ data, setData }) => {
   useEffect(() => {
     const fetchData = async () => {
       const token =
-        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA1MDk1NDMsImlhdCI6MTc2MDMyOTU0M30.bsZ-2SFqKbQjwVSNiCo7MQcTqykiQyDSWXqCVGPKH0p_jsTT76hF30eeyDoiKAMKci8xmSjziaXkdICw8XlK1g";
+        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
       try {
         const res = await axios.get(
           `https://dev-api.zunoy.com/api/v1/zf/project/322/form?id=${id}`,
@@ -42,7 +43,7 @@ const FormSettings = ({ data, setData }) => {
 
   const updateFormData = async (updatedData) => {
     const token =
-      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA1MDk1NDMsImlhdCI6MTc2MDMyOTU0M30.bsZ-2SFqKbQjwVSNiCo7MQcTqykiQyDSWXqCVGPKH0p_jsTT76hF30eeyDoiKAMKci8xmSjziaXkdICw8XlK1g";
+      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
     try {
       setLoading(true);
       await axios.put(
@@ -52,8 +53,11 @@ const FormSettings = ({ data, setData }) => {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
+      toast.success("Saved successful!");
     } catch (err) {
       console.error("Error updating data:", err);
+      toast.error("Something went wrong!");
+
     } finally {
       setLoading(false);
     }
@@ -135,7 +139,6 @@ const FormSettings = ({ data, setData }) => {
       ...data,
       name: formName,
     };
-
     const updatedTags = tags.filter((tag) => tag.trim() !== "");
     const updatedData = {
       name: formName,
@@ -182,7 +185,7 @@ const FormSettings = ({ data, setData }) => {
   };
 
   return (
-    <div className="w-full flex justify-center">
+    <div className="w-full flex flex-col justify-center">
       <div className="bg-white w-full rounded-lg border border-gray-300 p-6">
         {/* FORM NAME */}
         <section className="border-b border-gray-300 pb-4 mb-6">
@@ -194,14 +197,16 @@ const FormSettings = ({ data, setData }) => {
               Name your form for easy identification. Choose a name that
               reflects its purpose.
             </p>
-            <div className="flex items-center w-full justify-end">
-              <input
-                type="text"
-                value={formName}
-                onChange={handleFormNameChange}
-                placeholder="Enter form name"
-                className="border border-gray-300 rounded-md w-full lg:w-[80%] px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+            <div className="flex items-center w-full justify-end group">
+              <div className="relative w-full lg:w-[80%]">
+                <input
+                  type="text"
+                  value={formName}
+                  onChange={handleFormNameChange}
+                  placeholder="Enter form name"
+                  className="border border-gray-300 rounded-md w-full lg:w-[100%] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 relative"
+                />
+                <p className="absolute left-4 text-xs top-0.5 text-gray-500 group-focus-within:text-blue-600">Form Name</p></div>
               <span className="text-gray-500 ml-2 text-sm">
                 {formName.length}/64
               </span>
@@ -219,17 +224,17 @@ const FormSettings = ({ data, setData }) => {
               Tags help categorize and identify forms for easier organization.
             </p>
 
-            <div className="flex items-center gap-3 w-full lg:w-[57%] border border-gray-300 px-2 py-2 rounded-md focus-within:ring-1 focus-within:ring-blue-500 focus-within:border-blue-500 justify-between">
+            <div className={`flex items-center gap-3 w-full lg:w-[57%] border border-gray-300 px-2 py-3 rounded-md focus-within:ring-1 focus-within:ring-blue-500 relative focus-within:border-blue-500 justify-between ${tags.length === 3 ? "bg-gray-50 cursor-not-allowed" : ""}`}>
               <div className="flex flex-wrap gap-2">
                 {tags.map((tag, index) => (
                   <p
                     key={index}
-                    className="flex items-center border border-blue-600 rounded-full px-3 py-1 text-sm text-blue-600"
+                    className="flex items-center border border-[#0a66c2] rounded-full px-3 py-1 text-sm text-[#0a66c2]"
                   >
                     {tag}
                     <button
                       onClick={() => handleRemoveTag(tag)}
-                      className="ml-2 cursor-pointer border rounded-full  text-xs px-1 text-white bg-blue-500"
+                      className="ml-2 cursor-pointer border rounded-full  text-xs px-1 text-white bg-[#0a66c2]"
                     >
                       ✕
                     </button>
@@ -241,8 +246,10 @@ const FormSettings = ({ data, setData }) => {
                   value={inputTag}
                   onChange={(e) => setInputTag(e.target.value)}
                   onKeyDown={handleAddTag}
-                  className="rounded-md px-3 py-1 text-sm focus:outline-0"
+                  disabled={tags.length === 3}
+                  className={`rounded-md px-3 py-1 text-sm focus:outline-0 ${tags.length === 3 ? "bg-gray-50 cursor-not-allowed" : ""}`}
                 />
+
               </div>
               <span className="text-gray-500 text-sm">{tags.length}/16</span>
             </div>
@@ -257,9 +264,9 @@ const FormSettings = ({ data, setData }) => {
                 <h2 className="text-lg font-semibold text-gray-900">
                   Redirect
                 </h2>
-                <h2 className="font-semibold flex gap-3 bg-blue-100 w-fit px-3 py-1 rounded-2xl text-sm text-blue-600">
+                <h2 className="font-semibold flex gap-3 bg-blue-100 w-fit px-3 py-1 rounded-2xl text-sm text-[#0a66c2]">
                   {" "}
-                  <Crown size={18} className="text-yellow-500" />
+                  <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="text-[#ffd700]" width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M6 20q-.425 0-.712-.288T5 19t.288-.712T6 18h12q.425 0 .713.288T19 19t-.288.713T18 20zm.7-3.5q-.725 0-1.287-.475t-.688-1.2l-1-6.35q-.05 0-.112.013T3.5 8.5q-.625 0-1.062-.437T2 7t.438-1.062T3.5 5.5t1.063.438T5 7q0 .175-.038.325t-.087.275L8 9l3.125-4.275q-.275-.2-.45-.525t-.175-.7q0-.625.438-1.063T12 2t1.063.438T13.5 3.5q0 .375-.175.7t-.45.525L16 9l3.125-1.4q-.05-.125-.088-.275T19 7q0-.625.438-1.063T20.5 5.5t1.063.438T22 7t-.437 1.063T20.5 8.5q-.05 0-.112-.012t-.113-.013l-1 6.35q-.125.725-.687 1.2T17.3 16.5z"></path></svg>
                   Premium Feature
                 </h2>
               </div>{" "}
@@ -269,7 +276,7 @@ const FormSettings = ({ data, setData }) => {
             </div>
             <a
               href="https://dev-account.zunoy.com/subscription/upgrade?product=FormAPI&productID=4&source=https://dev-formapi.zunoy.com/forms/347?tab=settings"
-              className="bg-blue-500  text-white rounded-md px-4 py-2 text-sm font-medium cursor-pointer hover:bg-blue-700"
+              className="bg-[#0a66c2]  text-white rounded-md px-4 py-2 text-sm font-medium cursor-pointer hover:bg-blue-900"
             >
               Upgrade
             </a>
@@ -282,10 +289,9 @@ const FormSettings = ({ data, setData }) => {
             <div>
               <div className="flex gap-4">
                 <h2 className="text-lg font-semibold text-gray-900">CAPTCHA</h2>
-                <h2 className="font-semibold flex gap-3 bg-blue-100 w-fit px-3 py-1 rounded-2xl text-sm text-blue-600">
+                <h2 className="font-semibold flex gap-3 bg-blue-100 w-fit px-3 py-1 rounded-2xl text-sm text-[#0a66c2]">
                   {" "}
-                  <Crown size={18} className="text-yellow-500" />
-                  Premium Feature
+                  <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="text-[#ffd700]" width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M6 20q-.425 0-.712-.288T5 19t.288-.712T6 18h12q.425 0 .713.288T19 19t-.288.713T18 20zm.7-3.5q-.725 0-1.287-.475t-.688-1.2l-1-6.35q-.05 0-.112.013T3.5 8.5q-.625 0-1.062-.437T2 7t.438-1.062T3.5 5.5t1.063.438T5 7q0 .175-.038.325t-.087.275L8 9l3.125-4.275q-.275-.2-.45-.525t-.175-.7q0-.625.438-1.063T12 2t1.063.438T13.5 3.5q0 .375-.175.7t-.45.525L16 9l3.125-1.4q-.05-.125-.088-.275T19 7q0-.625.438-1.063T20.5 5.5t1.063.438T22 7t-.437 1.063T20.5 8.5q-.05 0-.112-.012t-.113-.013l-1 6.35q-.125.725-.687 1.2T17.3 16.5z"></path></svg>                  Premium Feature
                 </h2>
               </div>
 
@@ -295,7 +301,7 @@ const FormSettings = ({ data, setData }) => {
             </div>
             <a
               href="https://dev-account.zunoy.com/subscription/upgrade?product=FormAPI&productID=4&source=https://dev-formapi.zunoy.com/forms/347?tab=settings"
-              className="bg-blue-500 text-white rounded-md px-4 py-2 text-sm font-medium cursor-pointer hover:bg-blue-700"
+              className="bg-[#0a66c2] text-white rounded-md px-4 py-2 text-sm font-medium cursor-pointer hover:bg-blue-900"
             >
               Upgrade
             </a>
@@ -352,27 +358,32 @@ const FormSettings = ({ data, setData }) => {
               </div>
             </div>
           </div>
-          <div className="text-end">
-            <button
-              className="bg-gray-400 hover:bg-gray-500 text-white font-bold px-3 py-1 rounded-md cursor-pointer mr-4"
-              onClick={handleCancel}
-            >
-              Cancel
-            </button>
-            <button
-              className="bg-blue-500 hover:bg-blue-600 text-white font-bold px-3 py-1 rounded-md cursor-pointer"
-              onClick={handleSave}
-            >
-              Save
-            </button>
-          </div>
+
         </section>
 
-        {loading && (
-          <p className="text-blue-600 mt-4 text-sm font-medium">Updating...</p>
-        )}
+
+
+        {
+          loading && (
+            <p className="text-blue-600 mt-4 text-sm font-medium">Updating...</p>
+          )
+        }
+      </div >
+      <div className="sticky bottom-5 mt-5 py-4 border rounded-md border-gray-300 text-end z-10 bg-white/90">
+        <button
+          className="hover:bg-gray-100 text-black px-3 py-1 rounded-md cursor-pointer mr-4"
+          onClick={handleCancel}
+        >
+          Cancel
+        </button>
+        <button
+          className="bg-[#0a66c2] hover:bg-blue-900 text-white font-bold px-3 py-1 rounded-md cursor-pointer mr-4"
+          onClick={handleSave}
+        >
+          Save
+        </button>
       </div>
-    </div>
+    </div >
   );
 };
 

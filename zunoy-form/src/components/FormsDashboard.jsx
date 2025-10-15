@@ -10,7 +10,10 @@ import {
   BookOpenText,
   CirclePause,
   Trash,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 
 export default function FormsDashboard() {
@@ -21,11 +24,12 @@ export default function FormsDashboard() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeActionId, setActiveActionId] = useState(null);
   const navigate = useNavigate();
-
-  useEffect(() => {
+  const [filter, setFilter] = useState(0)
+  const [tags, setTags] = useState([]);
+  const [selectedTag, setSelectedTag] = useState(""); useEffect(() => {
     const fetchData = async () => {
       const token =
-        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA1MDk1NDMsImlhdCI6MTc2MDMyOTU0M30.bsZ-2SFqKbQjwVSNiCo7MQcTqykiQyDSWXqCVGPKH0p_jsTT76hF30eeyDoiKAMKci8xmSjziaXkdICw8XlK1g";
+        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
 
       try {
         const res = await axios.get(
@@ -35,6 +39,32 @@ export default function FormsDashboard() {
           }
         );
         setData(res.data || []);
+
+
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const token =
+        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
+
+      try {
+        const res = await axios.get(
+          "https://dev-api.zunoy.com/api/v1/zf/project/322/form/tags",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        setTags(res.data || []);
+        console.log("tag", tags)
+
       } catch (error) {
         console.error("Error fetching data:", error);
       } finally {
@@ -47,11 +77,11 @@ export default function FormsDashboard() {
   useEffect(() => {
     const fetchList = async () => {
       const token =
-        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA1MDk1NDMsImlhdCI6MTc2MDMyOTU0M30.bsZ-2SFqKbQjwVSNiCo7MQcTqykiQyDSWXqCVGPKH0p_jsTT76hF30eeyDoiKAMKci8xmSjziaXkdICw8XlK1g";
+        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
 
       try {
         const res = await axios.get(
-          "https://dev-api.zunoy.com/api/v1/zf/project/322/form/list?page=1&size=10&search=&active=&tags=&filter=0",
+          `https://dev-api.zunoy.com/api/v1/zf/project/322/form/list?page=1&size=10&search=&active=&tags=${selectedTag}&filter=${filter}`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }
@@ -64,7 +94,7 @@ export default function FormsDashboard() {
       }
     };
     fetchList();
-  }, []);
+  }, [filter, selectedTag]);
 
   const handleAction = (id) => {
     setActiveActionId((prevId) => (prevId === id ? null : id));
@@ -96,6 +126,22 @@ export default function FormsDashboard() {
     if (activeTab === "Inactive") return !list.active && matchesSearch;
     return true;
   });
+
+  const getHoursAgo = (timestamp) => {
+    const created = new Date(timestamp);
+    const now = new Date();
+    const diffMs = now - created;
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffHours / 24);
+
+    if (diffHours < 1) return "Just now";
+    if (diffHours === 1) return "1 hour ago";
+    if (diffHours < 24) return `${diffHours} hours ago`;
+    if (diffDays === 1) return "1 day ago";
+    return `${diffDays} days ago`;
+  };
+
+
 
   return (
     <div className="p-8 min-h-screen w-full mx-auto max-w-7xl h-full">
@@ -163,11 +209,10 @@ export default function FormsDashboard() {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`relative cursor-pointer px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${
-                activeTab === tab
-                  ? "text-blue-600 after:absolute after:bottom-0 hover:cursor-pointer after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
-                  : "text-gray-500 hover:text-gray-700 hover:cursor-pointer"
-              }`}
+              className={`relative cursor-pointer px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${activeTab === tab
+                ? "text-blue-600 after:absolute after:bottom-0 hover:cursor-pointer after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
+                : "text-gray-500 hover:text-gray-700 hover:cursor-pointer"
+                }`}
             >
               {tab}
             </button>
@@ -184,15 +229,28 @@ export default function FormsDashboard() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
           <select className="border cursor-pointer border-gray-300 rounded-lg px-4 w-full md:w-1/5 py-3 text-gray-700">
-            <option>All</option>
-            <option>Submission Only</option>
-            <option>No Submission yet</option>
+            <option onClick={() => setFilter(0)}>All</option>
+            <option onClick={() => setFilter(1)}>Submission Only</option>
+            <option onClick={() => setFilter(2)}>No Submission yet</option>
           </select>
-          <select className="border border-gray-300 rounded-lg px-4 py-3 w-full md:w-1/5 text-gray-700">
-            <option>Select tags</option>
+          {/* <select className="border border-gray-300 rounded-lg px-4 py-3 w-full md:w-1/5 text-gray-700">
+            <option>{tags.map((item) => item)}</option>
+          </select> */}
+          <select
+            className="border border-gray-300 rounded-lg px-4 py-3 w-full md:w-1/5 text-gray-700"
+            value={selectedTag}
+            onChange={(e) => setSelectedTag(e.target.value)}
+          >
+            <option value="">Select a tag</option>
+            {tags.map((tag, index) => (
+              <option key={index} value={tag}>
+                {tag}
+              </option>
+            ))}
           </select>
-        </div>
 
+
+        </div>
         {/* Table */}
         {filteredList && filteredList.length > 0 ? (
           <div className="bg-white overflow-x-auto ">
@@ -202,7 +260,7 @@ export default function FormsDashboard() {
                   <th className="py-3 px-4">Form Name</th>
                   <th className="py-3 px-4">Form URL</th>
                   <th className="py-3 px-4">Submissions</th>
-                  <th className="py-3 px-4">Last Submitted At</th>
+                  <th className="py-3 px-4 text-center">Last Submitted At</th>
                   <th className="py-3 px-4">Tags</th>
                   <th className="py-3 px-4">Action</th>
                 </tr>
@@ -224,8 +282,11 @@ export default function FormsDashboard() {
                       <div className="flex items-center gap-2">
                         <span
                           className="hover:cursor-pointer hover:underline"
-                          onClick={() =>
+                          onClick={(e) => {
+                            e.stopPropagation()
                             navigator.clipboard.writeText(list.key)
+                            toast.success("Copied successful!");
+                          }
                           }
                         >
                           {list.key}
@@ -233,8 +294,12 @@ export default function FormsDashboard() {
                         <Copy
                           size={16}
                           className="cursor-pointer text-gray-500 hover:text-gray-700"
-                          onClick={() =>
+                          onClick={(e) => {
+                            e.stopPropagation()
                             navigator.clipboard.writeText(list.key)
+                            toast.success("Copied successful!");
+                          }
+
                           }
                         />
                       </div>
@@ -244,22 +309,25 @@ export default function FormsDashboard() {
                         {list?.total}
                       </span>
                     </td>
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-4 text-center">
                       {list.lastSubmittedAt
                         ? `${new Date(list.lastSubmittedAt).toLocaleString(
-                            "en-US",
-                            {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                              hour: "numeric",
-                              minute: "numeric",
-                            }
-                          )}`
+                          "en-US",
+                          {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                            hour: "numeric",
+                            minute: "numeric",
+                          }
+                        )}`
                         : "no submissions yet"}
+                      <p className="text-xs">
+                        {list.lastSubmittedAt ? `${getHoursAgo(list.lastSubmittedAt)}` : ""}
+                      </p>
                     </td>
                     <td className="py-3 px-4">
-                      <button>
+                      {/* <button>
                         {list.tags && list.tags.length > 0 ? (
                           list.tags.map((tag, i) => (
                             <div
@@ -274,7 +342,43 @@ export default function FormsDashboard() {
                             None
                           </div>
                         )}
+                      </button> */}
+                      <button>
+                        {list.tags && list.tags.length > 0 ? (
+                          <div className="flex gap-2 group">
+                            <div className="text-blue-600 border rounded-full px-3 py-1 text-sm">
+                              {list.tags[0]}
+
+                            </div>
+                            {list.tags.length > 1 && (
+                              <div className="text-blue-600 border rounded-full px-3 py-1 text-sm">
+                                +{list.tags.length - 1}
+                              </div>
+                            )}
+                            {list.tags.length > 1 && (
+                              <div className="absolute right-14 text-white mt-1 hidden group-hover:block bg-gray-800 shadow-md rounded-md p-2 z-10">
+                                {list.tags
+                                  .slice(1)
+                                  .map((item, index) => (
+                                    <div
+                                      key={index}
+                                      className="text-sm text-white"
+                                    >
+                                      {item}
+                                    </div>
+                                  ))}
+                              </div>
+                            )}
+
+                          </div>
+
+                        ) : (
+                          <div className="border rounded-full px-3 py-1 text-sm text-gray-500">
+                            None
+                          </div>
+                        )}
                       </button>
+
                     </td>
                     {/* <td className="py-3 px-4 text-center">
                       <MoreVertical className="text-gray-500 cursor-pointer" />
@@ -320,11 +424,13 @@ export default function FormsDashboard() {
             </table>
 
             {/* Pagination */}
-            <div className="flex justify-end gap-3 border-t border-gray-200 items-center p-4 text-sm text-gray-500">
+            <div className="flex w-full justify-end gap-3 border border-gray-200 items-center p-4 text-sm text-gray-500">
               <span>Rows per page: 10</span>
               <span>
                 1 - {filteredList.length} of {filteredList.length}
               </span>
+              <div><ChevronLeft size={18} /></div>
+              <div><ChevronRight size={18} /></div>
             </div>
           </div>
         ) : (

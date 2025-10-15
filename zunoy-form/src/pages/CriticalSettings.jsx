@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
+import { toast } from "react-toastify";
+
 
 const CriticalSettings = () => {
   const { id } = useParams();
@@ -12,7 +14,7 @@ const CriticalSettings = () => {
 
   const fetchData = async () => {
     const token =
-      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA1MDk1NDMsImlhdCI6MTc2MDMyOTU0M30.bsZ-2SFqKbQjwVSNiCo7MQcTqykiQyDSWXqCVGPKH0p_jsTT76hF30eeyDoiKAMKci8xmSjziaXkdICw8XlK1g";
+      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
 
     try {
       const res = await axios.delete(
@@ -21,9 +23,11 @@ const CriticalSettings = () => {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
+      toast.success("Deleted successful!");
       navigate("/");
     } catch (error) {
       console.error("Error fetching data:", error);
+      toast.error("Something went wrong!");
     } finally {
       setLoading(false);
     }
@@ -46,11 +50,10 @@ const CriticalSettings = () => {
         />
         <div className="">
           <button
-            className={`text-white font-semibold px-3 py-1 mt-4 rounded-md ${
-              input === "DELETE"
-                ? "bg-red-500 cursor-pointer hover:bg-red-600"
-                : "bg-red-200 cursor-not-allowed"
-            }`}
+            className={`text-white font-semibold px-3 py-1 mt-4 rounded-md ${input === "DELETE"
+              ? "bg-red-500 cursor-pointer hover:bg-red-600"
+              : "bg-red-200 cursor-not-allowed"
+              }`}
             disabled={input !== "DELETE"}
             onClick={fetchData}
           >

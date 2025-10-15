@@ -27,13 +27,12 @@ function FormOverview() {
   const [activeTab1, setActiveTab1] = useState("HTML");
   const { id } = useParams();
   const [activeAcc, setActiveAcc] = useState(null);
-  const [act, setAct] = useState(null);
   console.log("active", activeAcc);
 
   useEffect(() => {
     const fetchData = async () => {
       const token =
-        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA1MDk1NDMsImlhdCI6MTc2MDMyOTU0M30.bsZ-2SFqKbQjwVSNiCo7MQcTqykiQyDSWXqCVGPKH0p_jsTT76hF30eeyDoiKAMKci8xmSjziaXkdICw8XlK1g";
+        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
 
       try {
         const res = await axios.get(
@@ -73,7 +72,7 @@ function FormOverview() {
 
   const handleActive = async (currentStatus) => {
     const token =
-      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA1MDk1NDMsImlhdCI6MTc2MDMyOTU0M30.bsZ-2SFqKbQjwVSNiCo7MQcTqykiQyDSWXqCVGPKH0p_jsTT76hF30eeyDoiKAMKci8xmSjziaXkdICw8XlK1g";
+      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
 
     try {
       const newStatus = !currentStatus;
@@ -154,11 +153,10 @@ function FormOverview() {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`relative cursor-pointer shrink-0 px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${
-                activeTab === tab
+              className={`relative cursor-pointer shrink-0 px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${activeTab === tab
                   ? "text-blue-600 after:absolute after:bottom-0 hover:cursor-pointer after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
                   : "text-gray-500 hover:text-gray-700 hover:cursor-pointer"
-              }`}
+                }`}
             >
               {tab}
             </button>
@@ -295,11 +293,10 @@ function FormOverview() {
                     <button
                       key={tab}
                       onClick={() => setActiveTab1(tab)}
-                      className={`relative cursor-pointer px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${
-                        activeTab1 === tab
+                      className={`relative cursor-pointer px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${activeTab1 === tab
                           ? "text-blue-600 after:absolute after:bottom-0 hover:cursor-pointer after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
                           : "text-gray-500 hover:text-gray-700 hover:cursor-pointer"
-                      }`}
+                        }`}
                     >
                       {tab}
                     </button>

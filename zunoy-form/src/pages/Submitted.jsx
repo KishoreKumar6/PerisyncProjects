@@ -10,6 +10,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { Copy } from "lucide-react"
 
 const Dashboard = () => {
   const [data, setData] = useState(null);
@@ -20,7 +22,7 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchFormData = async () => {
       const token =
-        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA1MDk1NDMsImlhdCI6MTc2MDMyOTU0M30.bsZ-2SFqKbQjwVSNiCo7MQcTqykiQyDSWXqCVGPKH0p_jsTT76hF30eeyDoiKAMKci8xmSjziaXkdICw8XlK1g";
+        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
 
       try {
         const response = await axios.get(
@@ -52,10 +54,13 @@ const Dashboard = () => {
     const now = new Date();
     const diffMs = now - created;
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffHours / 24);
 
     if (diffHours < 1) return "Just now";
     if (diffHours === 1) return "1 hour ago";
-    return `${diffHours} hours ago`;
+    if (diffHours < 24) return `${diffHours} hours ago`;
+    if (diffDays === 1) return "1 day ago";
+    return `${diffDays} days ago`;
   };
 
   if (loading) {
@@ -89,21 +94,26 @@ const Dashboard = () => {
 
   return (
     <div className="lg:flex">
-      <div className="lg:p-6  flex flex-col gap-6 lg:w-[70%] w-full">
+      <div className="lg:p-6 lg:w-2/3 flex flex-col gap-6 w-full">
         <div className="grid md:grid-cols-2 grid-cols-1 gap-6">
           {/* Total Submissions */}
           <div className="bg-white rounded-xl border border-gray-300 flex flex-col justify-center">
             <h2 className="text-gray-700 font-semibold mt-5 text-md text-center">
               Total Submission
             </h2>
-            <p className="text-4xl font-bold text-blue-600  text-center">
+            <p className="text-4xl font-bold text-[#0a66c2]  text-center">
               {submissions}
             </p>
-            <div className="mt-4 text-center space-x-5 py-4 border-gray-300 border-t">
-              <span className="text-green-500  font-medium">
-                {form.submissionCount} Inbox
+            <div className="mt-4 text-center space-x-5 py-4 border-gray-300 border-t flex justify-around">
+
+              <span className="font-medium flex items-center justify-center gap-2">
+
+                <p className="w-3 h-3 bg-[#34D399]"></p>{form.submissionCount} Inbox
+
               </span>
-              <span className="text-red-500 font-medium">
+
+              <span className=" font-medium flex items-center gap-2">
+                <p className="w-3 h-3 bg-red-500"></p>
                 {chart.spam} Spam
               </span>
             </div>
@@ -114,7 +124,7 @@ const Dashboard = () => {
             <h2 className="text-gray-700 font-semibold text-md">
               Last Submitted on
             </h2>
-            <p className="text-2xl font-bold text-blue-500 mt-2">
+            <p className="text-2xl font-bold text-[#0a66c2] mt-2">
               {getHoursAgo(form.createdAt)}
             </p>
 
@@ -197,46 +207,95 @@ const Dashboard = () => {
       </div>
 
       {/* Form Info */}
-      <div>
-        <div className="bg-white rounded-xl border border-gray-300 mt-6 h-80">
-          <h2 className="text-gray-700 py-5 border-b px-4 border-gray-300 font-semibold text-lg mb-3">
+      <div className="lg:w-1/3 w-full">
+        <div className="bg-white rounded-xl border border-gray-300 mt-6 h-[100]">
+          <h2 className="text-gray-700 py-5 border-b px-4 border-gray-300 font-extrabold text-lg mb-3">
             Form Info
           </h2>
           <div className="text-gray-600 space-y-2">
             <p className="py-3 border-b px-4 border-gray-300 ">
-              <span className="font-bold">Form ID </span>
-              <div className="">{form.id}</div>
+              <span className="font-bold text-sm">Form ID </span>
+              <div className="text-sm">{form.id}</div>
             </p>
             <p className="py-3 border-b px-4 border-gray-300 ">
-              <span className="font-bold">Name </span>
-              <div className="">{form.name}</div>
+              <span className="font-bold text-sm">Name </span>
+              <div className="text-sm">{form.name}</div>
             </p>
-            <p className="flex flex-col py-2 px-4 border-gray-300 ">
-              <span className="font-semibold">URL</span>
-              <a
-                href={form.key}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:underline break-all"
-              >
-                {form.key}
-              </a>
+            <p className="flex flex-col py-3 px-4 border-gray-300 border-b">
+              <span className="font-semibold text-sm ">URL</span>
+              <div className="flex justify-between">
+                <a
+                  href={form.key}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:underline break-all text-sm"
+                >
+                  {form.key}
+                </a>
+                <Copy
+                  size={16}
+                  className="cursor-pointer text-gray-500 hover:text-gray-700"
+                  onClick={() => {
+                    navigator.clipboard.writeText(form.key)
+                    toast.success("Copied successful!");
+                  }
+                  }
+                />
+              </div>
+            </p>
+            <p className="py-3 px-4 border-gray-300 ">
+              <span className="font-bold text-sm">Tags </span>
+              <div className="text-sm ">
+                {form.tags && form.tags.length > 0 ? (
+                  <div className="flex gap-2 ">
+                    <div className="text-blue-600 border rounded-full px-3 py-1 text-sm">
+                      {form.tags[0]}
+
+                    </div>
+                    <div className="group">
+                      {form.tags.length > 1 && (
+                        <div className="text-blue-600 border rounded-full px-3 py-1 group text-sm">
+                          +{form.tags.length - 1}
+                        </div>
+                      )}
+                      {form.tags.length > 1 && (
+                        <div className="absolute  text-white mt-1 hidden group-hover:block bg-gray-800 shadow-md rounded-md p-2 z-10">
+                          {form.tags
+                            .slice(1)
+                            .map((item, index) => (
+                              <div
+                                key={index}
+                                className="text-sm text-white"
+                              >
+                                {item}
+                              </div>
+                            ))}
+                        </div>
+                      )}</div>
+
+                  </div>
+
+                ) : (
+                  <div className="border rounded-full px-3 py-1 text-sm text-gray-500">
+                    None
+                  </div>
+                )}</div>
             </p>
           </div>
         </div>
         {/* Creator Info */}
-        <div className="bg-white rounded-xl border border-gray-300 p-6 h-65 max-w-md mt-5">
-          <h2 className="text-gray-700 font-semibold text-lg mb-3">
+        <div className="bg-white rounded-xl border border-gray-300 h-63 mt-5">
+          <h2 className="text-gray-700 font-extrabold text-lg mb-3 border-b px-6 py-5 border-gray-300">
             Creator Info
           </h2>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 px-6">
             <img
               src={form.admin.profilePic}
               alt="profile"
-              className="w-10 h-10 rounded-full"
+              className="w-15 h-15 rounded-full"
             />
             <div>
-              <p className="font-semibold text-gray-700">
+              <p className="font-semibold text-sm text-gray-700">
                 {form.admin.firstName}
               </p>
               <p className="text-sm text-gray-500">{form.admin.email} </p>
@@ -245,8 +304,8 @@ const Dashboard = () => {
               </span>
             </div>
           </div>
-          <div className="border-t mt-5 py-3 border-gray-300 ">
-            <div>Created At</div>
+          <div className="border-t mt-5 py-3 border-gray-300 px-6">
+            <div className="text-sm">Created At</div>
             <p className="text-gray-500 mt-1 text-sm">
               {new Date(form.createdAt).toLocaleString("en-US", {
                 month: "short",
