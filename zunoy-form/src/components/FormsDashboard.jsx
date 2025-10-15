@@ -257,82 +257,83 @@ export default function FormsDashboard() {
 
         </div>
         {/* Table */}
-        {filteredList && filteredList.length > 0 ? (
-          <div className="bg-white overflow-x-auto ">
-            <table className="w-full text-left border-collapse">
-              <thead className="bg-gray-100 text-gray-700">
-                <tr>
-                  <th className="py-3 px-4">Form Name</th>
-                  <th className="py-3 px-4">Form URL</th>
-                  <th className="py-3 px-4">Submissions</th>
-                  <th className="py-3 px-4 text-center">Last Submitted At</th>
-                  <th className="py-3 px-4">Tags</th>
-                  <th className="py-3 px-4">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredList.map((list, i) => (
-                  <tr
-                    key={i}
-                    className="border-t  cursor-pointer border-gray-200 hover:bg-gray-50 transition-all text-gray-700"
-                    onClick={() => navigate(`/view/${list.id}`)}
-                  >
-                    <td className="py-3 px-4 font-medium flex flex-col">
-                      <span>{list?.name}</span>
-                      <span className="bg-green-100 text-green-600 text-xs w-fit px-2 py-1 rounded-full mt-1">
-                        {list?.active ? "Active" : "Not Active"}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="hover:cursor-pointer hover:underline"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            navigator.clipboard.writeText(list.key)
-                            toast.success("Copied successful!");
-                          }
-                          }
-                        >
-                          {list.key}
+        <div>
+          {filteredList && filteredList.length > 0 ? (
+            <div className="bg-white w-full overflow-x-auto ">
+              <table className="w-full text-left border-collapse">
+                <thead className="bg-gray-100 text-gray-700">
+                  <tr>
+                    <th className="py-3 px-4">Form Name</th>
+                    <th className="py-3 px-4">Form URL</th>
+                    <th className="py-3 px-4">Submissions</th>
+                    <th className="py-3 px-4 text-center">Last Submitted At</th>
+                    <th className="py-3 px-4">Tags</th>
+                    <th className="py-3 px-4">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredList.map((list, i) => (
+                    <tr
+                      key={i}
+                      className="border-t  cursor-pointer border-gray-200 hover:bg-gray-50 transition-all text-gray-700"
+                      onClick={() => navigate(`/view/${list.id}`)}
+                    >
+                      <td className="py-3 px-4 font-medium flex flex-col">
+                        <span>{list?.name}</span>
+                        <span className="bg-green-100 text-green-600 text-xs w-fit px-2 py-1 rounded-full mt-1">
+                          {list?.active ? "Active" : "Not Active"}
                         </span>
-                        <Copy
-                          size={16}
-                          className="cursor-pointer text-gray-500 hover:text-gray-700"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            navigator.clipboard.writeText(list.key)
-                            toast.success("Copied successful!");
-                          }
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="hover:cursor-pointer hover:underline"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              navigator.clipboard.writeText(list.key)
+                              toast.success("Copied successful!");
+                            }
+                            }
+                          >
+                            {list.key}
+                          </span>
+                          <Copy
+                            size={16}
+                            className="cursor-pointer text-gray-500 hover:text-gray-700"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              navigator.clipboard.writeText(list.key)
+                              toast.success("Copied successful!");
+                            }
 
-                          }
-                        />
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <span className="bg-orange-400 text-white px-3 py-2 rounded-full font-semibold text-sm">
-                        {list?.total}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      {list.lastSubmittedAt
-                        ? `${new Date(list.lastSubmittedAt).toLocaleString(
-                          "en-US",
-                          {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                            hour: "numeric",
-                            minute: "numeric",
-                          }
-                        )}`
-                        : "no submissions yet"}
-                      <p className="text-xs">
-                        {list.lastSubmittedAt ? `${getHoursAgo(list.lastSubmittedAt)}` : ""}
-                      </p>
-                    </td>
-                    <td className="py-3 px-4">
-                      {/* <button>
+                            }
+                          />
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        <span className="bg-orange-400 text-white px-3 py-2 rounded-full font-semibold text-sm">
+                          {list?.total}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        {list.lastSubmittedAt
+                          ? `${new Date(list.lastSubmittedAt).toLocaleString(
+                            "en-US",
+                            {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                              hour: "numeric",
+                              minute: "numeric",
+                            }
+                          )}`
+                          : "no submissions yet"}
+                        <p className="text-xs">
+                          {list.lastSubmittedAt ? `${getHoursAgo(list.lastSubmittedAt)}` : ""}
+                        </p>
+                      </td>
+                      <td className="py-3 px-4">
+                        {/* <button>
                         {list.tags && list.tags.length > 0 ? (
                           list.tags.map((tag, i) => (
                             <div
@@ -348,106 +349,108 @@ export default function FormsDashboard() {
                           </div>
                         )}
                       </button> */}
-                      <button>
-                        {list.tags && list.tags.length > 0 ? (
-                          <div className="flex gap-2 group">
-                            <div className="text-blue-600 border rounded-full px-3 py-1 text-sm">
-                              {list.tags[0]}
+                        <button>
+                          {list.tags && list.tags.length > 0 ? (
+                            <div className="flex gap-2 group">
+                              <div className="text-blue-600 border rounded-full px-3 py-1 text-sm">
+                                {list.tags[0]}
+
+                              </div>
+                              {list.tags.length > 1 && (
+                                <div className="text-blue-600 border rounded-full px-3 py-1 text-sm">
+                                  +{list.tags.length - 1}
+                                </div>
+                              )}
+                              {list.tags.length > 1 && (
+                                <div className="absolute right-14 text-white mt-1 hidden group-hover:block bg-gray-800 shadow-md rounded-md p-2 z-10">
+                                  {list.tags
+                                    .slice(1)
+                                    .map((item, index) => (
+                                      <div
+                                        key={index}
+                                        className="text-sm text-white"
+                                      >
+                                        {item}
+                                      </div>
+                                    ))}
+                                </div>
+                              )}
 
                             </div>
-                            {list.tags.length > 1 && (
-                              <div className="text-blue-600 border rounded-full px-3 py-1 text-sm">
-                                +{list.tags.length - 1}
-                              </div>
-                            )}
-                            {list.tags.length > 1 && (
-                              <div className="absolute right-14 text-white mt-1 hidden group-hover:block bg-gray-800 shadow-md rounded-md p-2 z-10">
-                                {list.tags
-                                  .slice(1)
-                                  .map((item, index) => (
-                                    <div
-                                      key={index}
-                                      className="text-sm text-white"
-                                    >
-                                      {item}
-                                    </div>
-                                  ))}
-                              </div>
-                            )}
 
-                          </div>
+                          ) : (
+                            <div className="border rounded-full px-3 py-1 text-sm text-gray-500">
+                              None
+                            </div>
+                          )}
+                        </button>
 
-                        ) : (
-                          <div className="border rounded-full px-3 py-1 text-sm text-gray-500">
-                            None
-                          </div>
-                        )}
-                      </button>
-
-                    </td>
-                    {/* <td className="py-3 px-4 text-center">
+                      </td>
+                      {/* <td className="py-3 px-4 text-center">
                       <MoreVertical className="text-gray-500 cursor-pointer" />
                     </td> */}
-                    <td className="">
-                      <div className="hover:bg-gray-300  w-fit py-1 cursor-pointer mx-auto rounded-full px-1">
-                        <EllipsisVertical
-                          size={18}
-                          className="text-gray-500 cursor-pointer"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleAction(list.id);
-                          }}
-                        />
-                      </div>
-                      <div className="z-50 absolute right-2">
-                        {activeActionId === list.id && (
-                          <div className="h-50 border text-left px-2 py-2 rounded bg-white border-gray-200 w-30">
-                            <div
-                              className="hover:bg-gray-100 flex gap-2 items-center py-1 px-1 cursor-pointer"
-                              onClick={() => navigate(`/view/${list.id}`)}
-                            >
-                              <BookOpenText size={18} /> View
-                            </div>
-                            <div className="hover:bg-gray-100 py-1 flex gap-2 items-center  px-1 cursor-pointer mt-2">
-                              <CirclePause size={18} /> Deactive
-                            </div>
+                      <td className="">
+                        <div className="hover:bg-gray-300  w-fit py-1 cursor-pointer mx-auto rounded-full px-1">
+                          <EllipsisVertical
+                            size={18}
+                            className="text-gray-500 cursor-pointer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleAction(list.id);
+                            }}
+                          />
+                        </div>
+                        <div className="z-50 absolute right-2">
+                          {activeActionId === list.id && (
+                            <div className="h-50 border text-left px-2 py-2 rounded bg-white border-gray-200 w-30">
+                              <div
+                                className="hover:bg-gray-100 flex gap-2 items-center py-1 px-1 cursor-pointer"
+                                onClick={() => navigate(`/view/${list.id}`)}
+                              >
+                                <BookOpenText size={18} /> View
+                              </div>
+                              <div className="hover:bg-gray-100 py-1 flex gap-2 items-center  px-1 cursor-pointer mt-2">
+                                <CirclePause size={18} /> Deactive
+                              </div>
 
-                            <div className="hover:bg-gray-100 flex gap-2 items-center mt-2 py-1 px-1 cursor-pointer">
-                              <Copy size={18} />
-                              Clone
+                              <div className="hover:bg-gray-100 flex gap-2 items-center mt-2 py-1 px-1 cursor-pointer">
+                                <Copy size={18} />
+                                Clone
+                              </div>
+                              <div className="hover:bg-gray-100 mt-2 flex gap-2 items-center py-1 px-1 cursor-pointer">
+                                <Trash size={18} /> Delete
+                              </div>
                             </div>
-                            <div className="hover:bg-gray-100 mt-2 flex gap-2 items-center py-1 px-1 cursor-pointer">
-                              <Trash size={18} /> Delete
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </td>{" "}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                          )}
+                        </div>
+                      </td>{" "}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
 
-            {/* Pagination */}
-            <div className="flex w-full justify-end gap-3 border border-gray-200 items-center p-4 text-sm text-gray-500">
-              <span>Rows per page: 10</span>
-              <span>
-                1 - {filteredList.length} of {filteredList.length}
-              </span>
-              <div><ChevronLeft size={18} /></div>
-              <div><ChevronRight size={18} /></div>
+
             </div>
-          </div>
-        ) : (
-          <div className="flex flex-col text-center items-center py-10 justify-center">
-            <img
-              src="https://dev-formapi.zunoy.com/images/no-data.svg"
-              className="w-52 mb-4"
-              alt="No Data"
-            />
-            <p className="text-gray-500">No {activeTab} Forms Found</p>
-          </div>
-        )}
+          ) : (
+            <div className="flex flex-col text-center items-center py-10 justify-center">
+              <img
+                src="https://dev-formapi.zunoy.com/images/no-data.svg"
+                className="w-52 mb-4"
+                alt="No Data"
+              />
+              <p className="text-gray-500">No {activeTab} Forms Found</p>
+            </div>
+          )}
+        </div>
+        {/* Pagination */}
+        <div className="flex w-full justify-end gap-3 border-t border-gray-200 items-center p-4 text-sm text-gray-500">
+          <span>Rows per page: 10</span>
+          <span>
+            1 - {lists.data.length} of {lists.data.length}
+          </span>
+          <div><ChevronLeft size={18} /></div>
+          <div><ChevronRight size={18} /></div>
+        </div>
       </div>
     </div>
   );
