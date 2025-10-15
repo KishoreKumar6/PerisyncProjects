@@ -73,7 +73,7 @@ const Dashboard = () => {
 
   console.log("spam", data.spamInfo.automatedRules.spamChecks);
 
-  const form = data || {};
+  const form = data;
   const submissions = form.submissionCount;
 
   const chartData = [

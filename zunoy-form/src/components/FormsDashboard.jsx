@@ -121,11 +121,16 @@ export default function FormsDashboard() {
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
 
+    console.log("match", matchesSearch)
+
     if (activeTab === "All") return matchesSearch;
     if (activeTab === "Active") return list.active && matchesSearch;
     if (activeTab === "Inactive") return !list.active && matchesSearch;
     return true;
   });
+
+  console.log("activetab", activeTab)
+
 
   const getHoursAgo = (timestamp) => {
     const created = new Date(timestamp);

@@ -139,6 +139,9 @@ const FormSettings = ({ data, setData }) => {
       ...data,
       name: formName,
     };
+
+    console.log("upp", updatedData1)
+
     const updatedTags = tags.filter((tag) => tag.trim() !== "");
     const updatedData = {
       name: formName,
