@@ -1,23 +1,81 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
 import { useParams } from "react-router-dom";
+import Chart from "react-apexcharts";
 import { toast } from "react-toastify";
-import { Copy } from "lucide-react"
+import {
+  Copy,
+  ChartColumnIncreasing,
+  CalendarDays,
+  Funnel,
+  Calendar,
+} from "lucide-react";
 
 const Dashboard = () => {
   const [data, setData] = useState(null);
   const [chart, setChart] = useState(null);
+  const [chart2, setChart2] = useState(null);
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen2, setIsOpen2] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState("All Time");
+  const [selectedFilter2, setSelectedFilter2] = useState("All Time");
+
+  const filters = [
+    "All Time",
+    "Past 1 hour",
+    "Past 24 hours",
+    "Today",
+    "Yesterday",
+    "Last 7 days",
+    "Last 30 days",
+    "Last 90 days",
+    "Month to date",
+  ];
+
+  console.log(selectedFilter);
+  const filterState =
+    selectedFilter === "All Time"
+      ? "0"
+      : selectedFilter === "Past 1 hour"
+      ? "1"
+      : selectedFilter === "Past 24 hours"
+      ? "2"
+      : selectedFilter === "Today"
+      ? "3"
+      : selectedFilter === "Yesterday"
+      ? "4"
+      : selectedFilter === "Last 7 days"
+      ? "5"
+      : selectedFilter === "Last 30 days"
+      ? "6"
+      : selectedFilter === "Last 90 days"
+      ? "7"
+      : selectedFilter === "Month to date"
+      ? "8"
+      : console.log(filterState, "filstate");
+
+  const filterState1 =
+    selectedFilter2 === "All Time"
+      ? "0"
+      : selectedFilter2 === "Past 1 hour"
+      ? "1"
+      : selectedFilter2 === "Past 24 hours"
+      ? "2"
+      : selectedFilter2 === "Today"
+      ? "3"
+      : selectedFilter2 === "Yesterday"
+      ? "4"
+      : selectedFilter2 === "Last 7 days"
+      ? "5"
+      : selectedFilter2 === "Last 30 days"
+      ? "6"
+      : selectedFilter2 === "Last 90 days"
+      ? "7"
+      : selectedFilter2 === "Month to date"
+      ? "8"
+      : console.log(filterState1, "filstate");
 
   useEffect(() => {
     const fetchFormData = async () => {
@@ -34,12 +92,20 @@ const Dashboard = () => {
         setData(response.data);
 
         const res = await axios.get(
-          `https://dev-api.zunoy.com/api/v1/zf/project/322/form/analytics/statsFilter?id=${id}&filter=0&timezone=Asia/Kolkata`,
+          `https://dev-api.zunoy.com/api/v1/zf/project/322/form/analytics/statsFilter?id=${id}&filter=${filterState}&timezone=Asia/Kolkata`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }
         );
         setChart(res.data);
+
+        const resp = await axios.get(
+          `https://dev-api.zunoy.com/api/v1/zf/project/322/form/analytics/status?id=${id}&filter=${filterState1}&timezone=Asia/Kolkata`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        setChart2(resp.data);
       } catch (error) {
         console.error("Error fetching data:", error);
       } finally {
@@ -47,7 +113,7 @@ const Dashboard = () => {
       }
     };
     fetchFormData();
-  }, []);
+  }, [filterState, filterState1]);
 
   const getHoursAgo = (timestamp) => {
     const created = new Date(timestamp);
@@ -71,26 +137,34 @@ const Dashboard = () => {
     );
   }
 
-  console.log("spam", data.spamInfo.automatedRules.spamChecks);
-
   const form = data;
   const submissions = form.submissionCount;
 
-  const chartData = [
-    {
-      name: "13/10",
-      Inbox: chart.inbox,
-      Spam: chart.spam,
-    },
-  ];
+  console.log(chart.inbox, "inbox");
+  console.log(
+    chart2?.success?.map((item) => item.category),
+    "success"
+  );
 
-  const chartData2 = [
-    {
-      name: "13/10",
-      Success: chart.inbox,
-      Failure: chart.spam,
-    },
-  ];
+  const chartData = chart2?.success?.map((item) => item.total);
+  const chartDataString = chartData?.join(",");
+  console.log(chartDataString);
+
+  const handleFilterSelect = (item) => {
+    setSelectedFilter(item);
+    setIsOpen(false);
+  };
+
+  const handleFilterSelect2 = (item) => {
+    setSelectedFilter2(item);
+    setIsOpen2(false);
+  };
+
+  const successItems = chart2?.success?.filter(
+    (item) => item.category === "success"
+  );
+  console.log(selectedFilter2, "setselect2");
+  console.log(chart2.success, "chart2");
 
   return (
     <div className="lg:flex">
@@ -105,11 +179,9 @@ const Dashboard = () => {
               {submissions}
             </p>
             <div className="mt-4 text-center space-x-5 py-4 border-gray-300 border-t flex justify-around">
-
               <span className="font-medium flex items-center justify-center gap-2">
-
-                <p className="w-3 h-3 bg-[#34D399]"></p>{form.submissionCount} Inbox
-
+                <p className="w-3 h-3 bg-[#34D399]"></p>
+                {form.submissionCount} Inbox
               </span>
 
               <span className=" font-medium flex items-center gap-2">
@@ -140,69 +212,310 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Submissions Chart */}
-        <div className="bg-white rounded-xl border border-gray-300 p-6">
-          <div className="flex justify-between items-center mb-4">
+        {/* Submissions Chart 1*/}
+        <div className="bg-white rounded-xl border border-gray-300">
+          <div className="sm:flex justify-between items-center mb-4 border-b py-4 border-gray-300 px-6">
             <h2 className="text-gray-700 font-semibold text-lg">Submissions</h2>
-            <button className="px-4 py-1 border border-blue-600 rounded-md text-sm text-blue-700 hover:bg-gray-100">
-              All Time
-            </button>
-          </div>
+            <div className="flex gap-3 relative">
+              <button
+                className="px-4 flex border border-[#0a66c2] rounded-lg text-sm gap-2 items-center cursor-pointer text-[#0a66c2] hover:bg-blue-50 relative font-semibold"
+                onClick={() => setIsOpen(!isOpen)}
+              >
+                {selectedFilter} <Funnel size={16} />
+              </button>
 
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart
-              data={chartData}
-              margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis allowDecimals={false} />
-              <Tooltip />
-              <Bar dataKey="Inbox" fill="#34D399" barSize={300} />
-            </BarChart>
-          </ResponsiveContainer>
+              {/* Dropdown */}
+              {isOpen && (
+                <div className="absolute right-0 top-9 mt-2 sm:w-[450px] bg-white border border-gray-200 rounded-lg z-50">
+                  <div className="border-b border-gray-300 py-4 px-4 font-semibold text-xl">
+                    Filter Options
+                  </div>
+                  <div className="flex">
+                    {/* Left Side */}
+                    <div className="w-2/4 border-r border-gray-200 py-3">
+                      <ul className="flex flex-col">
+                        {filters.map((item) => (
+                          <li
+                            key={item}
+                            onClick={() => handleFilterSelect(item)}
+                            className={`px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer ${
+                              item === selectedFilter
+                                ? "bg-blue-50 font-medium text-[#0a66c2]"
+                                : "text-gray-700"
+                            }`}
+                          >
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
 
-          <div className="flex justify-center gap-7">
-            <div className="flex items-center gap-2">
-              <p className="w-3 h-3 bg-[#34D399]"></p>Inbox
+                    {/* Right Side */}
+                    <div className="w-full flex flex-col justify-between">
+                      <div>
+                        <p className="text-sm px-5 py-2 mt-3 font-medium mb-2 text-gray-700">
+                          Custom Date Range
+                        </p>
+                        <div className="space-y-2 px-4">
+                          <div className="relative">
+                            <input
+                              type="text"
+                              placeholder="mm / dd / yyyy"
+                              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                            />
+                            <Calendar
+                              size={16}
+                              className="absolute right-3 top-2.5 text-gray-400"
+                            />
+                          </div>
+                          <div className="relative">
+                            <input
+                              type="text"
+                              placeholder="mm / dd / yyyy"
+                              disabled
+                              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-400 bg-gray-100 cursor-not-allowed"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 px-3 pb-3">
+                        <div className="bg-[#f9fafb] border border-gray-300 rounded-md p-3 flex items-start gap-2">
+                          <span className="text-yellow-500 text-lg">👑</span>
+                          <div>
+                            <p className="text-sm font-medium text-gray-800">
+                              Explore beyond 30 days
+                            </p>
+                            <p className="text-xs text-gray-500 mb-2">
+                              Upgrade your plan for full date access and
+                              insights.
+                            </p>
+                            <a
+                              href="#"
+                              className="text-xs text-[#0a66c2] font-medium hover:underline"
+                            >
+                              Upgrade Now →
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className=" border flex border-gray-300 rounded-lg text-sm">
+                <div className="text-[#0a66c2] bg-blue-100 px-3 py-2 cursor-pointer hover:bg-blue-200">
+                  {" "}
+                  <ChartColumnIncreasing />
+                </div>
+                <div className=" px-3 py-2 cursor-pointer text-gray-700 hover:bg-gray-100">
+                  {" "}
+                  <CalendarDays />
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <p className="w-3 h-3 bg-red-600"></p>Spam
-            </div>{" "}
           </div>
+
+          {chart.inbox === 1 ? (
+            <Chart
+              type="bar"
+              height={250}
+              series={[
+                {
+                  name: "Inbox",
+                  data: [chart.inbox],
+                },
+              ]}
+              options={{
+                chart: {
+                  type: "bar",
+                  toolbar: { show: false },
+                },
+                plotOptions: {
+                  bar: {
+                    horizontal: false,
+                    columnWidth: "70%",
+                    endingShape: "rounded",
+                    borderRadius: 10,
+                    borderRadiusApplication: "end",
+                  },
+                },
+                dataLabels: { enabled: false },
+                xaxis: {
+                  categories: ["13/10"],
+                },
+                colors: ["#34D399", "#EF4444"],
+                legend: {
+                  position: "top",
+                },
+              }}
+            />
+          ) : (
+            <div className="p-6 sm:p-0">
+              <div className="bg-red-50 max-w-lg mx-auto rounded-lg p-8 mb-5">
+                <div className="flex gap-10">
+                  <div>
+                    <img
+                      src="https://dev-formapi.zunoy.com/images/Form.svg"
+                      className="w-12"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-gray-700">
+                      Data is unavailable for the chosen time frame.
+                    </p>
+                    <p className="font-semibold text-2xl">No records found!</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
+        {/* Submissions Chart 2*/}
         <div className="bg-white rounded-xl border border-gray-300 p-6">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-gray-700 font-semibold text-lg">
               Submission Status
             </h2>
-            <button className="px-4 py-1 border border-blue-600 rounded-md text-sm text-blue-700 hover:bg-gray-100">
-              All Time
-            </button>
-          </div>
+            <div className="relative">
+              <button
+                className="px-4 py-2 flex border border-[#0a66c2] rounded-lg text-sm gap-2 items-center cursor-pointer text-[#0a66c2] hover:bg-blue-50 font-semibold"
+                onClick={() => setIsOpen2(!isOpen2)}
+              >
+                {selectedFilter2} <Funnel size={20} />
+              </button>
 
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart
-              data={chartData2}
-              margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis allowDecimals={false} />
-              <Tooltip />
-              <Bar dataKey="Success" fill="blue" barSize={150} />
-            </BarChart>
-          </ResponsiveContainer>
+              {/* Dropdown */}
+              {isOpen2 && (
+                <div className="absolute bottom-13 right-0 mt-2 sm:w-[450px] w-[350px] bg-white border border-gray-200 rounded-lg z-50">
+                  <div className="border-b border-gray-300 py-4 px-4 font-semibold text-xl">
+                    Filter Options
+                  </div>
+                  <div className="flex">
+                    {/* Left Side */}
+                    <div className="w-2/4 border-r border-gray-200 py-3">
+                      <ul className="flex flex-col">
+                        {filters.map((item) => (
+                          <li
+                            key={item}
+                            onClick={() => handleFilterSelect2(item)}
+                            className={`px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer ${
+                              item === selectedFilter2
+                                ? "bg-blue-50 font-medium text-[#0a66c2]"
+                                : "text-gray-700"
+                            }`}
+                          >
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
 
-          <div className="flex justify-center gap-7">
-            <div className="flex items-center gap-2">
-              <p className="w-3 h-3 bg-blue-700"></p>Success
+                    {/* Right Side */}
+                    <div className="w-full flex flex-col justify-between">
+                      <div>
+                        <p className="text-sm px-5 py-2 mt-3 font-medium mb-2 text-gray-700">
+                          Custom Date Range
+                        </p>
+                        <div className="space-y-2 px-4">
+                          <div className="relative">
+                            <input
+                              type="text"
+                              placeholder="mm / dd / yyyy"
+                              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                            />
+                            <Calendar
+                              size={16}
+                              className="absolute right-3 top-2.5 text-gray-400"
+                            />
+                          </div>
+                          <div className="relative">
+                            <input
+                              type="text"
+                              placeholder="mm / dd / yyyy"
+                              disabled
+                              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-400 bg-gray-100 cursor-not-allowed"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 px-3 pb-3">
+                        <div className="bg-[#f9fafb] border border-gray-300 rounded-md p-3 flex items-start gap-2">
+                          <span className="text-yellow-500 text-lg">👑</span>
+                          <div>
+                            <p className="text-sm font-medium text-gray-800">
+                              Explore beyond 30 days
+                            </p>
+                            <p className="text-xs text-gray-500 mb-2">
+                              Upgrade your plan for full date access and
+                              insights.
+                            </p>
+                            <a
+                              href="#"
+                              className="text-xs text-[#0a66c2] font-medium hover:underline"
+                            >
+                              Upgrade Now →
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
-            <div className="flex items-center gap-2">
-              <p className="w-3 h-3 bg-gray-300"></p>Error
-            </div>{" "}
           </div>
+          {successItems?.length > 0 ? (
+            successItems.map((item, index) => (
+              <Chart
+                key={index}
+                type="bar"
+                height={300}
+                options={{
+                  chart: { type: "bar", toolbar: { show: false } },
+                  plotOptions: {
+                    bar: {
+                      horizontal: false,
+                      columnWidth: "70%",
+                      endingShape: "rounded",
+                      borderRadius: 10,
+                      borderRadiusApplication: "end",
+                    },
+                  },
+                  dataLabels: { enabled: false },
+                  xaxis: { categories: ["13/10"] },
+                  colors: ["#1D4ED8", "#9CA3AF"],
+                  legend: { position: "top" },
+                }}
+                series={[
+                  { name: "Success", data: [chartDataString] },
+                  { name: "Failure", data: [chart.spam] },
+                ]}
+              />
+            ))
+          ) : (
+            <div>
+              <div className="bg-red-50 max-w-lg mx-auto rounded-lg p-8 mb-5">
+                <div className="flex gap-10">
+                  <div>
+                    <img
+                      src="https://dev-formapi.zunoy.com/images/Form.svg"
+                      className="w-12"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-gray-700">
+                      Data is unavailable for the chosen time frame.
+                    </p>
+                    <p className="font-semibold text-2xl">No records found!</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -236,10 +549,9 @@ const Dashboard = () => {
                   size={16}
                   className="cursor-pointer text-gray-500 hover:text-gray-700"
                   onClick={() => {
-                    navigator.clipboard.writeText(form.key)
+                    navigator.clipboard.writeText(form.key);
                     toast.success("Copied successful!");
-                  }
-                  }
+                  }}
                 />
               </div>
             </p>
@@ -250,7 +562,6 @@ const Dashboard = () => {
                   <div className="flex gap-2 ">
                     <div className="text-blue-600 border rounded-full px-3 py-1 text-sm">
                       {form.tags[0]}
-
                     </div>
                     <div className="group">
                       {form.tags.length > 1 && (
@@ -260,26 +571,21 @@ const Dashboard = () => {
                       )}
                       {form.tags.length > 1 && (
                         <div className="absolute  text-white mt-1 hidden group-hover:block bg-gray-800 shadow-md rounded-md p-2 z-10">
-                          {form.tags
-                            .slice(1)
-                            .map((item, index) => (
-                              <div
-                                key={index}
-                                className="text-sm text-white"
-                              >
-                                {item}
-                              </div>
-                            ))}
+                          {form.tags.slice(1).map((item, index) => (
+                            <div key={index} className="text-sm text-white">
+                              {item}
+                            </div>
+                          ))}
                         </div>
-                      )}</div>
-
+                      )}
+                    </div>
                   </div>
-
                 ) : (
                   <div className="border rounded-full px-3 py-1 text-sm text-gray-500">
                     None
                   </div>
-                )}</div>
+                )}
+              </div>
             </p>
           </div>
         </div>

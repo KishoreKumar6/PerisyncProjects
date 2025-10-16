@@ -53,7 +53,7 @@ const FormSettings = ({ data, setData }) => {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-      toast.success("Saved successful!");
+      toast.success("Saved successfully!");
     } catch (err) {
       console.error("Error updating data:", err);
       toast.error("Something went wrong!");
@@ -206,6 +206,7 @@ const FormSettings = ({ data, setData }) => {
                   type="text"
                   value={formName}
                   onChange={handleFormNameChange}
+                  maxLength={64}
                   placeholder="Enter form name"
                   className="border border-gray-300 rounded-md w-full lg:w-[100%] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 relative"
                 />
@@ -250,11 +251,12 @@ const FormSettings = ({ data, setData }) => {
                   onChange={(e) => setInputTag(e.target.value)}
                   onKeyDown={handleAddTag}
                   disabled={tags.length === 3}
+                  maxLength={16}
                   className={`rounded-md px-3 py-1 text-sm focus:outline-0 ${tags.length === 3 ? "bg-gray-50 cursor-not-allowed" : ""}`}
                 />
 
               </div>
-              <span className="text-gray-500 text-sm">{tags.length}/16</span>
+              <span className="text-gray-500 text-sm">{inputTag.length}/16</span>
             </div>
           </div>
         </section>
@@ -364,13 +366,6 @@ const FormSettings = ({ data, setData }) => {
 
         </section>
 
-
-
-        {
-          loading && (
-            <p className="text-blue-600 mt-4 text-sm font-medium">Updating...</p>
-          )
-        }
       </div >
       <div className="sticky bottom-5 mt-5 py-4 border rounded-md border-gray-300 text-end z-10 bg-white/90">
         <button
@@ -383,7 +378,7 @@ const FormSettings = ({ data, setData }) => {
           className="bg-[#0a66c2] hover:bg-blue-900 text-white font-bold px-3 py-1 rounded-md cursor-pointer mr-4"
           onClick={handleSave}
         >
-          Save
+          {loading ? "Saving..." : "Save"}
         </button>
       </div>
     </div >

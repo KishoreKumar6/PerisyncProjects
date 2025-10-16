@@ -24,9 +24,15 @@ export default function FormsDashboard() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeActionId, setActiveActionId] = useState(null);
   const navigate = useNavigate();
-  const [filter, setFilter] = useState(0)
+  const [filter, setFilter] = useState(0);
   const [tags, setTags] = useState([]);
-  const [selectedTag, setSelectedTag] = useState(""); useEffect(() => {
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [selectedTag, setSelectedTag] = useState("");
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [pendingStatus, setPendingStatus] = useState(null);
+  const [deleteModal, setDeleteModal] = useState(false);
+
+  useEffect(() => {
     const fetchData = async () => {
       const token =
         "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
@@ -39,8 +45,6 @@ export default function FormsDashboard() {
           }
         );
         setData(res.data || []);
-
-
       } catch (error) {
         console.error("Error fetching data:", error);
       } finally {
@@ -63,8 +67,7 @@ export default function FormsDashboard() {
           }
         );
         setTags(res.data || []);
-        console.log("tag", tags)
-
+        console.log("tag", tags);
       } catch (error) {
         console.error("Error fetching data:", error);
       } finally {
@@ -74,6 +77,11 @@ export default function FormsDashboard() {
     fetchData();
   }, []);
 
+  const activeValue =
+    activeTab === "Active" ? "true" : activeTab === "Inactive" ? "false" : "";
+
+  console.log(activeValue, "activevalll");
+
   useEffect(() => {
     const fetchList = async () => {
       const token =
@@ -81,7 +89,7 @@ export default function FormsDashboard() {
 
       try {
         const res = await axios.get(
-          `https://dev-api.zunoy.com/api/v1/zf/project/322/form/list?page=1&size=10&search=&active=&tags=${selectedTag}&filter=${filter}`,
+          `https://dev-api.zunoy.com/api/v1/zf/project/322/form/list?page=1&size=10&search=${searchTerm}&active=${activeValue}&tags=${selectedTag}&filter=${filter}`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }
@@ -94,7 +102,17 @@ export default function FormsDashboard() {
       }
     };
     fetchList();
-  }, [filter, selectedTag]);
+  }, [filter, selectedTag, activeTab, searchTerm]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+    }, 400);
+
+    console.log(handler, "debounce");
+
+    return () => clearTimeout(handler);
+  }, [searchTerm]);
 
   const handleAction = (id) => {
     setActiveActionId((prevId) => (prevId === id ? null : id));
@@ -116,23 +134,10 @@ export default function FormsDashboard() {
     );
   }
 
-  const filteredList = lists?.data?.filter((list) => {
-    const matchesSearch = list.name
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-
-    console.log("match", matchesSearch)
-
-    if (activeTab === "All") return matchesSearch;
-    if (activeTab === "Active") return list.active && matchesSearch;
-    if (activeTab === "Inactive") return !list.active && matchesSearch;
-    return true;
-  });
-
-  console.log("activetab", activeTab)
-
+  console.log("activetab", activeTab);
 
   const getHoursAgo = (timestamp) => {
+    console.log(new Date());
     const created = new Date(timestamp);
     const now = new Date();
     const diffMs = now - created;
@@ -146,7 +151,62 @@ export default function FormsDashboard() {
     return `${diffDays} days ago`;
   };
 
+  const handleActive = async (currentStatus, id) => {
+    const token =
+      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
 
+    try {
+      const newStatus = !currentStatus;
+      console.log(newStatus, "new");
+
+      const response = await axios.get(
+        `https://dev-api.zunoy.com/api/v1/zf/project/322/form/update/active?toggle=${newStatus}&id=${id}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      setLists((prev) => {
+        const updatedData = prev.data.map((item) =>
+          item.id === id ? { ...item, active: newStatus } : item
+        );
+        return { ...prev, data: updatedData };
+      });
+
+      setActiveActionId(false);
+    } catch (err) {
+      console.error("Error updating active status:", err);
+    }
+  };
+
+  const deleteData = async (id) => {
+    const token =
+      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
+
+    try {
+      const res = await axios.delete(
+        `	https://dev-api.zunoy.com/api/v1/zf/project/322/form?id=${id}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      setLists((prev) => ({
+        ...prev,
+        data: prev.data.filter((item) => item.id !== id),
+      }));
+
+      toast.success("Deleted successful!");
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      toast.error("Something went wrong!");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredList = lists?.data;
+
+  console.log(filteredList, "filterlist");
 
   return (
     <div className="p-8 min-h-screen w-full mx-auto max-w-7xl h-full">
@@ -156,12 +216,15 @@ export default function FormsDashboard() {
           <h1 className="text-3xl font-bold text-gray-800">Forms</h1>
           <a
             href="#"
-            className="text-blue-600 text-sm font-medium hover:underline"
+            className="text-blue-600 text-md underline mt-2 font-medium hover:underline"
           >
             Info
           </a>
         </div>
-        <button className="flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 cursor-pointer transition-all">
+        <button
+          className="flex items-center gap-2 bg-[#0a66c2]  text-white px-4 py-2 rounded-lg hover:bg-blue-900 cursor-pointer transition-all"
+          onClick={() => navigate("/forms/create")}
+        >
           Add Form <Plus size={18} />
         </button>
       </div>
@@ -202,7 +265,7 @@ export default function FormsDashboard() {
             <p className="text-gray-500 text-sm font-medium">
               Total File Storage
             </p>
-            <h2 className="text-2xl font-semibold">{data.fileSize || "0"}</h2>
+            <h2 className="text-2xl font-bold">{data.fileSize || "0"} MB</h2>
           </div>
         </div>
       </div>
@@ -214,10 +277,11 @@ export default function FormsDashboard() {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`relative cursor-pointer px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${activeTab === tab
-                ? "text-blue-600 after:absolute after:bottom-0 hover:cursor-pointer after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
-                : "text-gray-500 hover:text-gray-700 hover:cursor-pointer"
-                }`}
+              className={`relative cursor-pointer px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${
+                activeTab === tab
+                  ? "text-blue-600 after:absolute after:bottom-0 hover:cursor-pointer after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
+                  : "text-gray-500 hover:text-gray-700 hover:cursor-pointer"
+              }`}
             >
               {tab}
             </button>
@@ -238,11 +302,8 @@ export default function FormsDashboard() {
             <option onClick={() => setFilter(1)}>Submission Only</option>
             <option onClick={() => setFilter(2)}>No Submission yet</option>
           </select>
-          {/* <select className="border border-gray-300 rounded-lg px-4 py-3 w-full md:w-1/5 text-gray-700">
-            <option>{tags.map((item) => item)}</option>
-          </select> */}
           <select
-            className="border border-gray-300 rounded-lg px-4 py-3 w-full md:w-1/5 text-gray-700"
+            className="border border-gray-300 cursor-pointer rounded-lg px-4 py-3 w-full md:w-1/5 text-gray-700"
             value={selectedTag}
             onChange={(e) => setSelectedTag(e.target.value)}
           >
@@ -253,8 +314,6 @@ export default function FormsDashboard() {
               </option>
             ))}
           </select>
-
-
         </div>
         {/* Table */}
         <div>
@@ -280,8 +339,14 @@ export default function FormsDashboard() {
                     >
                       <td className="py-3 px-4 font-medium flex flex-col">
                         <span>{list?.name}</span>
-                        <span className="bg-green-100 text-green-600 text-xs w-fit px-2 py-1 rounded-full mt-1">
-                          {list?.active ? "Active" : "Not Active"}
+                        <span
+                          className={`text-xs w-fit px-2 py-1 rounded-full mt-1 ${
+                            list?.active
+                              ? "bg-green-100 text-green-600 "
+                              : "text-red-600 bg-red-100"
+                          }`}
+                        >
+                          {list?.active ? "Active" : "Inactive"}
                         </span>
                       </td>
                       <td className="py-3 px-4">
@@ -289,11 +354,10 @@ export default function FormsDashboard() {
                           <span
                             className="hover:cursor-pointer hover:underline"
                             onClick={(e) => {
-                              e.stopPropagation()
-                              navigator.clipboard.writeText(list.key)
+                              e.stopPropagation();
+                              navigator.clipboard.writeText(list.key);
                               toast.success("Copied successful!");
-                            }
-                            }
+                            }}
                           >
                             {list.key}
                           </span>
@@ -301,12 +365,10 @@ export default function FormsDashboard() {
                             size={16}
                             className="cursor-pointer text-gray-500 hover:text-gray-700"
                             onClick={(e) => {
-                              e.stopPropagation()
-                              navigator.clipboard.writeText(list.key)
+                              e.stopPropagation();
+                              navigator.clipboard.writeText(list.key);
                               toast.success("Copied successful!");
-                            }
-
-                            }
+                            }}
                           />
                         </div>
                       </td>
@@ -318,43 +380,28 @@ export default function FormsDashboard() {
                       <td className="py-3 px-4 text-center">
                         {list.lastSubmittedAt
                           ? `${new Date(list.lastSubmittedAt).toLocaleString(
-                            "en-US",
-                            {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                              hour: "numeric",
-                              minute: "numeric",
-                            }
-                          )}`
+                              "en-US",
+                              {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                                hour: "numeric",
+                                minute: "numeric",
+                              }
+                            )}`
                           : "no submissions yet"}
                         <p className="text-xs">
-                          {list.lastSubmittedAt ? `${getHoursAgo(list.lastSubmittedAt)}` : ""}
+                          {list.lastSubmittedAt
+                            ? `${getHoursAgo(list.lastSubmittedAt)}`
+                            : ""}
                         </p>
                       </td>
                       <td className="py-3 px-4">
-                        {/* <button>
-                        {list.tags && list.tags.length > 0 ? (
-                          list.tags.map((tag, i) => (
-                            <div
-                              key={i}
-                              className="text-blue-600 border rounded-full px-3 py-1 text-sm"
-                            >
-                              {tag}
-                            </div>
-                          ))
-                        ) : (
-                          <div className="border rounded-full px-3 py-1 text-sm text-gray-500">
-                            None
-                          </div>
-                        )}
-                      </button> */}
                         <button>
                           {list.tags && list.tags.length > 0 ? (
                             <div className="flex gap-2 group">
                               <div className="text-blue-600 border rounded-full px-3 py-1 text-sm">
                                 {list.tags[0]}
-
                               </div>
                               {list.tags.length > 1 && (
                                 <div className="text-blue-600 border rounded-full px-3 py-1 text-sm">
@@ -362,64 +409,164 @@ export default function FormsDashboard() {
                                 </div>
                               )}
                               {list.tags.length > 1 && (
-                                <div className="absolute right-14 text-white mt-1 hidden group-hover:block bg-gray-800 shadow-md rounded-md p-2 z-10">
-                                  {list.tags
-                                    .slice(1)
-                                    .map((item, index) => (
-                                      <div
-                                        key={index}
-                                        className="text-sm text-white"
-                                      >
-                                        {item}
-                                      </div>
-                                    ))}
+                                <div className="absolute right-20 text-white mt-1 hidden group-hover:block bg-gray-800 shadow-md rounded-md p-2 z-10">
+                                  {list.tags.slice(1).map((item, index) => (
+                                    <div
+                                      key={index}
+                                      className="text-sm text-white"
+                                    >
+                                      {item}
+                                    </div>
+                                  ))}
                                 </div>
                               )}
-
                             </div>
-
                           ) : (
                             <div className="border rounded-full px-3 py-1 text-sm text-gray-500">
                               None
                             </div>
                           )}
                         </button>
-
                       </td>
                       {/* <td className="py-3 px-4 text-center">
                       <MoreVertical className="text-gray-500 cursor-pointer" />
                     </td> */}
                       <td className="">
-                        <div className="hover:bg-gray-300  w-fit py-1 cursor-pointer mx-auto rounded-full px-1">
+                        <div
+                          className="hover:bg-gray-300  w-fit py-1 cursor-pointer mx-auto rounded-full px-1"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAction(list.id);
+                          }}
+                        >
                           <EllipsisVertical
                             size={18}
                             className="text-gray-500 cursor-pointer"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAction(list.id);
-                            }}
                           />
                         </div>
                         <div className="z-50 absolute right-2">
                           {activeActionId === list.id && (
-                            <div className="h-50 border text-left px-2 py-2 rounded bg-white border-gray-200 w-30">
+                            <div className="h-45 border text-left px-2 py-2 rounded bg-white border-gray-200 w-35">
                               <div
                                 className="hover:bg-gray-100 flex gap-2 items-center py-1 px-1 cursor-pointer"
-                                onClick={() => navigate(`/view/${list.id}`)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  navigate(`/view/${list.id}`);
+                                }}
                               >
                                 <BookOpenText size={18} /> View
                               </div>
-                              <div className="hover:bg-gray-100 py-1 flex gap-2 items-center  px-1 cursor-pointer mt-2">
-                                <CirclePause size={18} /> Deactive
+                              <div
+                                className="hover:bg-gray-100 py-1 flex gap-2 items-center  px-1 cursor-pointer mt-2"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setPendingStatus(!list.active);
+                                  setShowConfirmModal(true);
+                                }}
+                              >
+                                <CirclePause size={18} />
+                                {list.active ? "DeActivate" : "Activate"}
                               </div>
+                              {showConfirmModal && (
+                                <div className="fixed inset-0 bg-black/50 bg-opacity-30 flex items-center  justify-center z-50">
+                                  <div className="bg-white p-6 rounded-lg shadow-lg max-w-lg w-full">
+                                    <h2 className="text-lg font-semibold mb-4">
+                                      Confirmation
+                                    </h2>
+                                    <p className="mb-2 font-bold text-gray-600">
+                                      Would you like to{" "}
+                                      {pendingStatus
+                                        ? "activate"
+                                        : "deactivate"}{" "}
+                                      this form?
+                                    </p>
+                                    <p className="mb-6">{list.name}</p>
+                                    <div className="flex justify-end gap-4">
+                                      <button
+                                        className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 cursor-pointer"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setShowConfirmModal(false);
+                                        }}
+                                      >
+                                        Cancel
+                                      </button>
+                                      <button
+                                        className={`px-4 py-2 rounded-lg ${
+                                          pendingStatus
+                                            ? "bg-green-600 hover:bg-green-700 text-white cursor-pointer"
+                                            : "bg-red-600 hover:bg-red-700 font-semibold text-white cursor-pointer"
+                                        }`}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleActive(list.active, list.id);
+                                          setShowConfirmModal(false);
+                                        }}
+                                      >
+                                        {pendingStatus
+                                          ? "Activate"
+                                          : "Deactivate"}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
 
-                              <div className="hover:bg-gray-100 flex gap-2 items-center mt-2 py-1 px-1 cursor-pointer">
+                              <div
+                                className="hover:bg-gray-100 flex gap-2 items-center mt-2 py-1 px-1 cursor-pointer"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                }}
+                              >
                                 <Copy size={18} />
                                 Clone
                               </div>
-                              <div className="hover:bg-gray-100 mt-2 flex gap-2 items-center py-1 px-1 cursor-pointer">
+                              <div
+                                className="hover:bg-gray-100 mt-2 flex gap-2 items-center py-1 px-1 cursor-pointer"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDeleteModal(true);
+                                }}
+                              >
                                 <Trash size={18} /> Delete
                               </div>
+
+                              {deleteModal && (
+                                <div className="fixed inset-0 bg-black/50 bg-opacity-30 flex items-center  justify-center z-50">
+                                  <div className="bg-white rounded-lg shadow-lg max-w-xl w-full">
+                                    <h2 className="text-xl font-bold mb-4 border-b py-3 px-6 border-gray-300">
+                                      Confirm Deletion
+                                    </h2>
+                                    <p className="mb-2 px-6">
+                                      This action cannot be undone. Once
+                                      deleted, the item will be permanently
+                                      removed from your account. Are you sure
+                                      you want to proceed?
+                                    </p>
+                                    <div className="flex justify-end gap-4 px-6 py-3">
+                                      <button
+                                        className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 cursor-pointer"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setDeleteModal(false);
+                                        }}
+                                      >
+                                        Cancel
+                                      </button>
+                                      <button
+                                        className="bg-red-600 text-white px-3 rounded-lg font-semibold cursor-pointer hover:bg-red-700"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          deleteData(list.id);
+                                          setDeleteModal(false);
+                                        }}
+                                      >
+                                        Delete
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>
@@ -428,8 +575,6 @@ export default function FormsDashboard() {
                   ))}
                 </tbody>
               </table>
-
-
             </div>
           ) : (
             <div className="flex flex-col text-center items-center py-10 justify-center">
@@ -446,10 +591,14 @@ export default function FormsDashboard() {
         <div className="flex w-full justify-end gap-3 border-t border-gray-200 items-center p-4 text-sm text-gray-500">
           <span>Rows per page: 10</span>
           <span>
-            1 - {lists.data.length} of {lists.data.length}
+            1 - {lists?.data?.length} of {lists?.data?.length}
           </span>
-          <div><ChevronLeft size={18} /></div>
-          <div><ChevronRight size={18} /></div>
+          <div>
+            <ChevronLeft size={18} />
+          </div>
+          <div>
+            <ChevronRight size={18} />
+          </div>
         </div>
       </div>
     </div>

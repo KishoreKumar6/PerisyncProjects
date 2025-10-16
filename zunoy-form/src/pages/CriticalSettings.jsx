@@ -9,6 +9,7 @@ const CriticalSettings = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [input, setInput] = useState(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
 
   console.log(input);
 
@@ -55,11 +56,40 @@ const CriticalSettings = () => {
               : "bg-red-200 cursor-not-allowed"
               }`}
             disabled={input !== "DELETE"}
-            onClick={fetchData}
-          >
+            onClick={() => {
+              setShowConfirmModal(true);
+            }}          >
             Delete
           </button>
         </div>
+
+        {showConfirmModal && (
+          <div className="fixed inset-0 bg-black/50 bg-opacity-30 flex items-center  justify-center z-50">
+            <div className="bg-white rounded-lg shadow-lg max-w-xl w-full">
+              <h2 className="text-xl font-bold mb-4 border-b py-3 px-6 border-gray-300">Confirm Deletion</h2>
+              <p className="mb-2 px-6">This action cannot be undone. Once deleted, the item will be permanently removed from your account. Are you sure you want to proceed?
+              </p>
+              <div className="flex justify-end gap-4 px-6 py-3">
+                <button
+                  className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 cursor-pointer"
+                  onClick={() => setShowConfirmModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="bg-red-600 text-white px-3 rounded-lg font-semibold cursor-pointer hover:bg-red-700"
+                  onClick={() => {
+                    fetchData()
+                    setShowConfirmModal(false);
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
       </div>
     </div>
   );

@@ -19,6 +19,7 @@ import SettingsPage from "./SettingsPage";
 import Sheild from "./Sheild";
 import CriticalSettings from "./CriticalSettings";
 
+
 function FormOverview() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -26,8 +27,9 @@ function FormOverview() {
   const [activeTab, setActiveTab] = useState("OverView");
   const [activeTab1, setActiveTab1] = useState("HTML");
   const { id } = useParams();
-  const [activeAcc, setActiveAcc] = useState(null);
-  console.log("active", activeAcc);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [pendingStatus, setPendingStatus] = useState(null);
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -45,7 +47,7 @@ function FormOverview() {
         setData(res.data || []);
       } catch (err) {
         console.error("Error fetching form data:", err);
-        setError(err.response?.data || err.message || "Unknown error");
+        setError(err.response?.data);
       } finally {
         setLoading(false);
       }
@@ -120,7 +122,11 @@ function FormOverview() {
           )}
         </div>
 
-        <div onClick={() => handleActive(active)} className="lg:mt-2">
+        <div onClick={() => {
+          setPendingStatus(!active);
+          setShowConfirmModal(true);
+        }}
+          className="lg:mt-2">
           {" "}
           {active ? (
             <span className="ml-4 flex gap-2 px-2 py-1 cursor-pointer border hover:bg-green-50 border-green-700 text-green-800 text-sm rounded-md">
@@ -134,6 +140,37 @@ function FormOverview() {
             </span>
           )}
         </div>
+
+        {showConfirmModal && (
+          <div className="fixed inset-0 bg-black/50 bg-opacity-30 flex items-center  justify-center z-50">
+            <div className="bg-white p-6 rounded-lg shadow-lg max-w-lg w-full">
+              <h2 className="text-lg font-semibold mb-4">Confirmation</h2>
+              <p className="mb-2 font-bold text-gray-600">
+                Would you like to {pendingStatus ? "activate" : "deactivate"} this form?
+              </p>
+              <p className="mb-6">{name}</p>
+              <div className="flex justify-end gap-4">
+                <button
+                  className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 cursor-pointer"
+                  onClick={() => setShowConfirmModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  className={`px-4 py-2 rounded-lg ${pendingStatus ? "bg-green-600 hover:bg-green-700 text-white cursor-pointer" : "bg-red-600 hover:bg-red-700 font-semibold text-white cursor-pointer"
+                    }`}
+                  onClick={() => {
+                    handleActive(active);
+                    setShowConfirmModal(false);
+                  }}
+                >
+                  {pendingStatus ? "Activate" : "Deactivate"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
       </div>
 
       {/* Tabs */}
@@ -154,8 +191,8 @@ function FormOverview() {
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`relative cursor-pointer shrink-0 px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${activeTab === tab
-                  ? "text-blue-600 after:absolute after:bottom-0 hover:cursor-pointer after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
-                  : "text-gray-500 hover:text-gray-700 hover:cursor-pointer"
+                ? "text-blue-600 after:absolute after:bottom-0 hover:cursor-pointer after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
+                : "text-gray-500 hover:text-gray-700 hover:cursor-pointer"
                 }`}
             >
               {tab}
@@ -207,7 +244,7 @@ function FormOverview() {
               </div>
 
               {/* Right section */}
-              <div className="bg-white px-7 py-6 lg:w-[45%] mt-5 lg:mt-0 border rounded-r-md border-gray-200">
+              <div className="bg-white px-7 py-6 lg:w-[45%] mt-5 lg:mt-0 border-t border-r border-b rounded-r-md border-gray-200">
                 <h2 className="text-2xl font-semibold mb-4">
                   Integration Guide
                 </h2>
@@ -294,8 +331,8 @@ function FormOverview() {
                       key={tab}
                       onClick={() => setActiveTab1(tab)}
                       className={`relative cursor-pointer px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${activeTab1 === tab
-                          ? "text-blue-600 after:absolute after:bottom-0 hover:cursor-pointer after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
-                          : "text-gray-500 hover:text-gray-700 hover:cursor-pointer"
+                        ? "text-blue-600 after:absolute after:bottom-0 hover:cursor-pointer after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
+                        : "text-gray-500 hover:text-gray-700 hover:cursor-pointer"
                         }`}
                     >
                       {tab}
