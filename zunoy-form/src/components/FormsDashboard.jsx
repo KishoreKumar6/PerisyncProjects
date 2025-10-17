@@ -32,11 +32,11 @@ export default function FormsDashboard() {
   const [pendingStatus, setPendingStatus] = useState(null);
   const [deleteModal, setDeleteModal] = useState(false);
 
+  const token =
+    "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA4NTI2NDIsImlhdCI6MTc2MDY3MjY0Mn0.6eAfGOEr6dV4G13_ZSfSTR0R_7wZChu8WI03BsHT82T-wV8Br_iNnjca2oKqgPOA9wDf6IiXj63jXKocpsb2NA";
+
   useEffect(() => {
     const fetchData = async () => {
-      const token =
-        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA4NTI2NDIsImlhdCI6MTc2MDY3MjY0Mn0.6eAfGOEr6dV4G13_ZSfSTR0R_7wZChu8WI03BsHT82T-wV8Br_iNnjca2oKqgPOA9wDf6IiXj63jXKocpsb2NA";
-
       try {
         const res = await axios.get(
           "https://dev-api.zunoy.com/api/v1/zf/project?id=322",
@@ -56,9 +56,6 @@ export default function FormsDashboard() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const token =
-        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA4NTI2NDIsImlhdCI6MTc2MDY3MjY0Mn0.6eAfGOEr6dV4G13_ZSfSTR0R_7wZChu8WI03BsHT82T-wV8Br_iNnjca2oKqgPOA9wDf6IiXj63jXKocpsb2NA";
-
       try {
         const res = await axios.get(
           "https://dev-api.zunoy.com/api/v1/zf/project/322/form/tags",
@@ -84,9 +81,6 @@ export default function FormsDashboard() {
 
   useEffect(() => {
     const fetchList = async () => {
-      const token =
-        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA4NTI2NDIsImlhdCI6MTc2MDY3MjY0Mn0.6eAfGOEr6dV4G13_ZSfSTR0R_7wZChu8WI03BsHT82T-wV8Br_iNnjca2oKqgPOA9wDf6IiXj63jXKocpsb2NA";
-
       try {
         const res = await axios.get(
           `https://dev-api.zunoy.com/api/v1/zf/project/322/form/list?page=1&size=10&search=${searchTerm}&active=${activeValue}&tags=${selectedTag}&filter=${filter}`,
@@ -152,9 +146,6 @@ export default function FormsDashboard() {
   };
 
   const handleActive = async (currentStatus, id) => {
-    const token =
-      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA4NTI2NDIsImlhdCI6MTc2MDY3MjY0Mn0.6eAfGOEr6dV4G13_ZSfSTR0R_7wZChu8WI03BsHT82T-wV8Br_iNnjca2oKqgPOA9wDf6IiXj63jXKocpsb2NA";
-
     try {
       const newStatus = !currentStatus;
       console.log(newStatus, "new");
@@ -180,9 +171,6 @@ export default function FormsDashboard() {
   };
 
   const deleteData = async (id) => {
-    const token =
-      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA4NTI2NDIsImlhdCI6MTc2MDY3MjY0Mn0.6eAfGOEr6dV4G13_ZSfSTR0R_7wZChu8WI03BsHT82T-wV8Br_iNnjca2oKqgPOA9wDf6IiXj63jXKocpsb2NA";
-
     try {
       const res = await axios.delete(
         `	https://dev-api.zunoy.com/api/v1/zf/project/322/form?id=${id}`,
