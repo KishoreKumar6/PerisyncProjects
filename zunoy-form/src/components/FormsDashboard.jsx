@@ -35,7 +35,7 @@ export default function FormsDashboard() {
   useEffect(() => {
     const fetchData = async () => {
       const token =
-        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
+        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA4NTI2NDIsImlhdCI6MTc2MDY3MjY0Mn0.6eAfGOEr6dV4G13_ZSfSTR0R_7wZChu8WI03BsHT82T-wV8Br_iNnjca2oKqgPOA9wDf6IiXj63jXKocpsb2NA";
 
       try {
         const res = await axios.get(
@@ -57,7 +57,7 @@ export default function FormsDashboard() {
   useEffect(() => {
     const fetchData = async () => {
       const token =
-        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
+        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA4NTI2NDIsImlhdCI6MTc2MDY3MjY0Mn0.6eAfGOEr6dV4G13_ZSfSTR0R_7wZChu8WI03BsHT82T-wV8Br_iNnjca2oKqgPOA9wDf6IiXj63jXKocpsb2NA";
 
       try {
         const res = await axios.get(
@@ -85,7 +85,7 @@ export default function FormsDashboard() {
   useEffect(() => {
     const fetchList = async () => {
       const token =
-        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
+        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA4NTI2NDIsImlhdCI6MTc2MDY3MjY0Mn0.6eAfGOEr6dV4G13_ZSfSTR0R_7wZChu8WI03BsHT82T-wV8Br_iNnjca2oKqgPOA9wDf6IiXj63jXKocpsb2NA";
 
       try {
         const res = await axios.get(
@@ -153,7 +153,7 @@ export default function FormsDashboard() {
 
   const handleActive = async (currentStatus, id) => {
     const token =
-      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
+      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA4NTI2NDIsImlhdCI6MTc2MDY3MjY0Mn0.6eAfGOEr6dV4G13_ZSfSTR0R_7wZChu8WI03BsHT82T-wV8Br_iNnjca2oKqgPOA9wDf6IiXj63jXKocpsb2NA";
 
     try {
       const newStatus = !currentStatus;
@@ -166,12 +166,12 @@ export default function FormsDashboard() {
         }
       );
 
-      setLists((prev) => {
-        const updatedData = prev.data.map((item) =>
+      setLists((prev) => ({
+        ...prev,
+        data: prev.data.map((item) =>
           item.id === id ? { ...item, active: newStatus } : item
-        );
-        return { ...prev, data: updatedData };
-      });
+        ),
+      }));
 
       setActiveActionId(false);
     } catch (err) {
@@ -181,7 +181,7 @@ export default function FormsDashboard() {
 
   const deleteData = async (id) => {
     const token =
-      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA2ODk3NzQsImlhdCI6MTc2MDUwOTc3NH0.W8vG7TfKU-hrmXMIzrR08iQih9qGyiibRoxJ0Org4W2RA3i7thJpQz7OWmAxgGOy9pqEfn4AvFRup-2IDSpPjQ";
+      "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjA4NTI2NDIsImlhdCI6MTc2MDY3MjY0Mn0.6eAfGOEr6dV4G13_ZSfSTR0R_7wZChu8WI03BsHT82T-wV8Br_iNnjca2oKqgPOA9wDf6IiXj63jXKocpsb2NA";
 
     try {
       const res = await axios.delete(
@@ -483,7 +483,7 @@ export default function FormsDashboard() {
                                     <p className="mb-6">{list.name}</p>
                                     <div className="flex justify-end gap-4">
                                       <button
-                                        className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 cursor-pointer"
+                                        className="px-4 py-2  rounded-lg hover:bg-gray-100 cursor-pointer"
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           setShowConfirmModal(false);
@@ -495,7 +495,7 @@ export default function FormsDashboard() {
                                         className={`px-4 py-2 rounded-lg ${
                                           pendingStatus
                                             ? "bg-green-600 hover:bg-green-700 text-white cursor-pointer"
-                                            : "bg-red-600 hover:bg-red-700 font-semibold text-white cursor-pointer"
+                                            : "bg-red-500 hover:bg-red-600 font-semibold text-white cursor-pointer"
                                         }`}
                                         onClick={(e) => {
                                           e.stopPropagation();
@@ -545,7 +545,7 @@ export default function FormsDashboard() {
                                     </p>
                                     <div className="flex justify-end gap-4 px-6 py-3">
                                       <button
-                                        className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 cursor-pointer"
+                                        className="px-4 py-2 rounded-lg hover:bg-gray-100 cursor-pointer"
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           setDeleteModal(false);
@@ -554,7 +554,7 @@ export default function FormsDashboard() {
                                         Cancel
                                       </button>
                                       <button
-                                        className="bg-red-600 text-white px-3 rounded-lg font-semibold cursor-pointer hover:bg-red-700"
+                                        className="bg-red-500 text-white px-3 rounded-lg font-semibold cursor-pointer hover:bg-red-600"
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           deleteData(list.id);
