@@ -148,7 +148,11 @@ const Dashboard = () => {
 
   const chartData = chart2?.success?.map((item) => item.total);
   const chartDataString = chartData?.join(",");
-  console.log(chartDataString);
+
+  const chartFailure = chart2?.failure?.map((item) => item.total);
+  const chartFailureString = chartFailure?.join(",");
+
+  console.log(chartFailureString,"fail");
 
   const handleFilterSelect = (item) => {
     setSelectedFilter(item);
@@ -163,6 +167,7 @@ const Dashboard = () => {
   const successItems = chart2?.success?.filter(
     (item) => item.category === "success"
   );
+  
   console.log(selectedFilter2, "setselect2");
   console.log(chart2.success, "chart2");
 
@@ -492,7 +497,7 @@ const Dashboard = () => {
                 }}
                 series={[
                   { name: "Success", data: [chartDataString] },
-                  { name: "Failure", data: [chart.spam] },
+                  { name: "Failure", data: [chartFailureString] },
                 ]}
               />
             ))
