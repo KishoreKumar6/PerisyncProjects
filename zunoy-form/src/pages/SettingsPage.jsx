@@ -134,7 +134,7 @@ const FormSettings = ({ data, setData }) => {
   // };
 
   // Save button handler
-  const handleSave = () => {
+    const handleSave = () => {
     const updatedData1 = {
       ...data,
       name: formName,

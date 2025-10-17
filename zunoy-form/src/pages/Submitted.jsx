@@ -152,7 +152,7 @@ const Dashboard = () => {
   const chartFailure = chart2?.failure?.map((item) => item.total);
   const chartFailureString = chartFailure?.join(",");
 
-  console.log(chartFailureString,"fail");
+  console.log(chartFailureString, "fail");
 
   const handleFilterSelect = (item) => {
     setSelectedFilter(item);
@@ -167,7 +167,8 @@ const Dashboard = () => {
   const successItems = chart2?.success?.filter(
     (item) => item.category === "success"
   );
-  
+  console.log(successItems, "success");
+
   console.log(selectedFilter2, "setselect2");
   console.log(chart2.success, "chart2");
 
@@ -322,7 +323,7 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {chart.inbox === 1 ? (
+          {chart.inbox > 0 ? (
             <Chart
               type="bar"
               height={250}

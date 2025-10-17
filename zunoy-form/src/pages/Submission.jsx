@@ -7,7 +7,7 @@ import {
   CirclePause,
   Trash,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -48,10 +48,15 @@ const Submission = () => {
 
   const filteredList = lists.filter((item) => {
     const message = item?.data?.message?.toLowerCase() || "";
-    const email = item?.data?.submittedBy?.email?.toLowerCase() || "";
+
     const search = searchTerm.toLowerCase();
-    return message.includes(search) || email.includes(search);
+
+    return message.includes(search);
   });
+
+  // const filter1 = lists.filter((item) =>
+  //   item.data.message.toLowerCase().includes(searchTerm.toLocaleLowerCase())
+  // );
 
   const getHoursAgo = (timestamp) => {
     const created = new Date(timestamp);
@@ -76,10 +81,11 @@ const Submission = () => {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`relative cursor-pointer px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${activeTab === tab
-                ? "text-blue-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
-                : "text-gray-500 hover:text-gray-700"
-                }`}
+              className={`relative cursor-pointer px-5 py-2 text-sm font-medium transition-colors duration-200 ease-in-out ${
+                activeTab === tab
+                  ? "text-blue-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-blue-600"
+                  : "text-gray-500 hover:text-gray-700"
+              }`}
             >
               <div className="flex items-center gap-2">
                 <span>{tab}</span>
@@ -139,13 +145,16 @@ const Submission = () => {
                     {/* <td className="py-3 px-4 text-sm truncate max-w-40">
                       {item?.data?.message}
                     </td> */}
-                    <td className="py-5 px-4 text-sm max-w-40 line-clamp-1 overflow-hidden text-ellipsis"
-                      style={{ scrollbarWidth: "none" }}>
+                    <td
+                      className="py-5 px-4 text-sm max-w-40 line-clamp-1 overflow-hidden text-ellipsis"
+                      style={{ scrollbarWidth: "none" }}
+                    >
                       {item?.data?.message}
-
                     </td>
 
-                    <td className="py-3 text-sm px-4 w-40">{item?.data?.projectId}</td>
+                    <td className="py-3 text-sm px-4 w-40">
+                      {item?.data?.projectId}
+                    </td>
                     <td className="py-3 px-4 text-sm capitalize">
                       <span className=" py-1 ">
                         {item?.data?.submittedAt || "N/A"}
@@ -159,15 +168,23 @@ const Submission = () => {
                     </td>
 
                     <td className="py-3 px-4 shrink-0 min-w-40 max-w-50">
-                      <p className="text-sm"> {new Date(item.data.submittedAt).toLocaleString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                        hour: "numeric",
-                        minute: "numeric",
-                      })}</p>
+                      <p className="text-sm">
+                        {" "}
+                        {new Date(item.data.submittedAt).toLocaleString(
+                          "en-US",
+                          {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                            hour: "numeric",
+                            minute: "numeric",
+                          }
+                        )}
+                      </p>
 
-                      <p className="text-xs">{getHoursAgo(item.data.submittedAt)}</p>
+                      <p className="text-xs">
+                        {getHoursAgo(item.data.submittedAt)}
+                      </p>
                     </td>
 
                     <td className="py-3 px-4 ">
@@ -209,10 +226,13 @@ const Submission = () => {
               <span>
                 1 - {filteredList.length} of {filteredList.length}
               </span>
-              <div><ChevronLeft size={18} /></div>
-              <div><ChevronRight size={18} /></div>
+              <div>
+                <ChevronLeft size={18} />
+              </div>
+              <div>
+                <ChevronRight size={18} />
+              </div>
             </div>
-
           </div>
         ) : (
           <div className="flex flex-col text-center items-center py-10 justify-center">

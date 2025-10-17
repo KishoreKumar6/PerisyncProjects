@@ -9,7 +9,6 @@ const SubmissionView = () => {
     const { id } = useParams();
     const [loading, setLoading] = useState(true);
 
-
     useEffect(() => {
         const fetchData = async () => {
             const token =

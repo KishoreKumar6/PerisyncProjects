@@ -130,7 +130,7 @@ const CreateForm = () => {
                   tags.length === 3 ? "bg-gray-50 cursor-not-allowed" : ""
                 }`}
               >
-                <div className="flex flex-wrap gap-2">
+                <div className="flex w-full flex-wrap gap-2">
                   {tags.map((tag, index) => (
                     <p
                       key={index}
@@ -153,7 +153,7 @@ const CreateForm = () => {
                     onKeyDown={handleAddTag}
                     disabled={tags.length === 3}
                     maxLength={16}
-                    className={`rounded-md px-3 py-1 text-sm focus:outline-0 ${
+                    className={`rounded-md px-3  w-full py-1 text-sm focus:outline-0 ${
                       tags.length === 3 ? "bg-gray-50 cursor-not-allowed" : ""
                     }`}
                   />
