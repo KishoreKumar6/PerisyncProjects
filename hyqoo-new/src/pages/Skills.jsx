@@ -18,32 +18,48 @@ export default function SkillsPage({ infoData, setInfoData, isViewMode }) {
     }));
   };
 
+  // const addSkill = (type) => {
+  //   const updated = [...infoData[type]];
+  //   updated.push({
+  //     skillName: "",
+  //     experience: "",
+  //     expertiesLevel: "",
+  //     sortOrder: 0,
+  //   });
+
+  //   console.log("addupdated", updated);
+
+  //   setInfoData((prev) => ({
+  //     ...prev,
+  //     [type]: updated,
+  //   }));
+  // };
+
   const addSkill = (type) => {
-    const updated = [...infoData[type]];
-    updated.push({
-      skillName: "",
-      experience: "",
-      expertiesLevel: "",
-      sortOrder: 0,
-    });
-
-    console.log("addupdated", updated);
-
     setInfoData((prev) => ({
       ...prev,
-      [type]: updated,
+      [type]: [
+        ...prev[type],
+        { skillName: "", experience: "", expertiesLevel: "", sortOrder: 0 },
+      ],
     }));
   };
+  // const removeSkill = (type, index) => {
+  //   const updated = [...infoData[type]];
+  //   updated.splice(index, 1);
+
+  //   console.log("removeupdated", updated);
+
+  //   setInfoData((prev) => ({
+  //     ...prev,
+  //     [type]: updated,
+  //   }));
+  // };
 
   const removeSkill = (type, index) => {
-    const updated = [...infoData[type]];
-    updated.splice(index, 1);
-
-    console.log("removeupdated", updated);
-
     setInfoData((prev) => ({
       ...prev,
-      [type]: updated,
+      [type]: prev[type].filter((_, i) => i !== index),
     }));
   };
 

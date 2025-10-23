@@ -17,6 +17,18 @@ export default function WorkExp({ infoData, setInfoData, isViewMode }) {
     }));
   };
 
+  // const handleChange = (index, key, value) => {
+  //   setInfoData((prev) => ({
+  //     ...prev,
+  //     candidateWorkExperience: [
+  //       {
+  //         ...workExperience[index],
+  //         [key]: value,
+  //       },
+  //     ],
+  //   }));
+  // };
+
   const handleAddClick = () => {
     const updated = [...workExperience];
     updated.push({

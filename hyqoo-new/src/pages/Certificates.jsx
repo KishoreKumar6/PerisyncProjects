@@ -5,48 +5,84 @@ const Certificates = ({ infoData, setInfoData, isViewMode }) => {
 
   console.log("forms", forms.length);
 
+  // const handleAddClick = () => {
+  //   const updated = [...forms];
+  //   updated.push({
+  //     name: "",
+  //     organization: "",
+  //     issued_date: "",
+  //     expiry_date: "",
+  //     logo_base64: "",
+  //     credential_URL: "",
+  //     serial_number: "",
+  //     sortOrder: forms.length + 1,
+  //   });
+
+  //   console.log("certifaddupdated", updated);
+
+  //   setInfoData((prev) => ({
+  //     ...prev,
+  //     candidateCertificate: updated,
+  //   }));
+  // };
+
   const handleAddClick = () => {
-    const updated = [...forms];
-    updated.push({
-      name: "",
-      organization: "",
-      issued_date: "",
-      expiry_date: "",
-      logo_base64: "",
-      credential_URL: "",
-      serial_number: "",
-      sortOrder: forms.length + 1,
-    });
-
-    console.log("certifaddupdated", updated);
-
     setInfoData((prev) => ({
       ...prev,
-      candidateCertificate: updated,
+      candidateCertificate: [
+        ...prev.candidateCertificate,
+        {
+          organization: "",
+          issued_date: "",
+          expiry_date: "",
+          logo_base64: "",
+          credential_URL: "",
+          serial_number: "",
+          sortOrder: forms.length + 1,
+        },
+      ],
     }));
   };
+
+  // const handleRemoveForm = (index) => {
+  //   const updatedForms = [...forms];
+  //   updatedForms.splice(index, 1);
+
+  //   console.log("removecertifiupdated", updatedForms);
+
+  //   setInfoData((prev) => ({
+  //     ...prev,
+  //     candidateCertificate: updatedForms,
+  //   }));
+  // };
 
   const handleRemoveForm = (index) => {
-    const updatedForms = [...forms];
-    updatedForms.splice(index, 1);
-
-    console.log("removecertifiupdated", updatedForms);
-
     setInfoData((prev) => ({
       ...prev,
-      candidateCertificate: updatedForms,
+      candidateCertificate: prev.candidateCertificate.filter(
+        (_, i) => i !== index
+      ),
     }));
   };
 
-  const handleChange = (index, field, value) => {
-    const updatedForms = [...forms];
-    updatedForms[index][field] = value;
+  // const handleChange = (index, field, value) => {
+  //   const updatedForms = [...forms];
+  //   updatedForms[index][field] = value;
 
-    console.log("certifiupdated", updatedForms);
+  //   console.log("certifiupdated", updatedForms);
 
+  //   setInfoData((prev) => ({
+  //     ...prev,
+  //     candidateCertificate: updatedForms,
+  //   }));
+  // };
+
+  const handleChange = (index, key, value) => {
     setInfoData((prev) => ({
       ...prev,
-      candidateCertificate: updatedForms,
+      candidateCertificate: prev.candidateCertificate.map((edu, i) =>
+        i === index ? { ...edu, [key]: value } : edu
+      ),
     }));
   };
 

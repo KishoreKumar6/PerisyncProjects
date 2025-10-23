@@ -149,6 +149,14 @@ export default function TalentProfiles() {
           : "Profile UnPublished Successfully!"
       );
 
+      // setProfiles((prev) =>
+      //   prev.map((profile) =>
+      //     profile.basicInfo.emailId === email
+      //       ? { ...profile, publish: !currentPublishState }
+      //       : profile
+      //   )
+      // );
+
       setProfiles((prev) =>
         prev.map((profile) =>
           profile.basicInfo.emailId === email
@@ -165,7 +173,7 @@ export default function TalentProfiles() {
   };
 
   // https://hyqoo.perisync.work/api/v1/hq/talent/profile?email=adithyakapoor@gmail.com
-// w-78
+  // w-78
 
   return (
     <div className="mx-4 2xl:w-[78%] lg:[90%] w-[93%] lg:mt-0 lg:mx-auto">

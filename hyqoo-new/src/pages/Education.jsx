@@ -5,51 +5,89 @@ const Education = ({ infoData, setInfoData, isViewMode }) => {
 
   console.log("formlenght", forms.length);
 
+  // const handleAddForm = () => {
+  //   const updated = [...forms];
+  //   updated.push({
+  //     schoolType: "",
+  //     schoolName: "",
+  //     degreeType: "",
+  //     degreeName: "",
+  //     majorIn: "",
+  //     inProcess: "No",
+  //     startDate: "",
+  //     endDate: "",
+  //     degreeDate: "",
+  //   });
+
+  //   console.log("eduaddupdated", updated);
+
+  //   setInfoData((prev) => ({
+  //     ...prev,
+  //     candidateEducationalHistory: updated,
+  //   }));
+  // };
+
   const handleAddForm = () => {
-    const updated = [...forms];
-    updated.push({
-      schoolType: "",
-      schoolName: "",
-      degreeType: "",
-      degreeName: "",
-      majorIn: "",
-      inProcess: "No",
-      startDate: "",
-      endDate: "",
-      degreeDate: "",
-    });
-
-    console.log("eduaddupdated", updated);
-
     setInfoData((prev) => ({
       ...prev,
-      candidateEducationalHistory: updated,
+      candidateEducationalHistory: [
+        ...prev.candidateEducationalHistory,
+        {
+          schoolType: "",
+          schoolName: "",
+          degreeType: "",
+          degreeName: "",
+          majorIn: "",
+          inProcess: "No",
+          startDate: "",
+          endDate: "",
+          degreeDate: "",
+        },
+      ],
     }));
   };
+
+  // const handleRemoveForm = (index) => {
+  //   const updatedForms = [...forms];
+  //   updatedForms.splice(index, 1);
+
+  //   console.log("eduremoveupdated", updatedForms);
+  //   console.log("index", index);
+
+  //   setInfoData((prev) => ({
+  //     ...prev,
+  //     candidateEducationalHistory: updatedForms,
+  //   }));
+  // };
 
   const handleRemoveForm = (index) => {
-    const updatedForms = [...forms];
-    updatedForms.splice(index, 1);
-
-    console.log("eduremoveupdated", updatedForms);
-    console.log("index", index);
-
     setInfoData((prev) => ({
       ...prev,
-      candidateEducationalHistory: updatedForms,
+      candidateEducationalHistory: prev.candidateEducationalHistory.filter(
+        (_, i) => i !== index
+      ),
     }));
   };
 
+  // const handleChange = (index, key, value) => {
+  //   const updatedForms = [...forms];
+  //   updatedForms[index][key] = value;
+
+  //   console.log("eduupdated", updatedForms);
+  //   console.log("index", index);
+
+  //   setInfoData((prev) => ({
+  //     ...prev,
+  //     candidateEducationalHistory: updatedForms,
+  //   }));
+  // };
+
   const handleChange = (index, key, value) => {
-    const updatedForms = [...forms];
-    updatedForms[index][key] = value;
-
-    console.log("eduupdated", updatedForms);
-    console.log("index", index);
-
     setInfoData((prev) => ({
       ...prev,
-      candidateEducationalHistory: updatedForms,
+      candidateEducationalHistory: prev.candidateEducationalHistory.map(
+        (edu, i) => (i === index ? { ...edu, [key]: value } : edu)
+      ),
     }));
   };
 
