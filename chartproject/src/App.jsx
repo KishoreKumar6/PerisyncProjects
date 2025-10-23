@@ -49,12 +49,6 @@ const App = () => {
     };
   }, []);
 
-  const pillCount = () => {
-    if (sliceCount === 30) return "Last 30 Days";
-    if (sliceCount === 60) return "Last 60 Days";
-    return "Last 90 Days";
-  };
-
   const status = [
     {
       name: "Operational",
