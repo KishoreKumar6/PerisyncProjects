@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 const CreateProfile = () => {
   const [input, setInput] = useState("");
   const [category, setCategory] = useState("");
   const [date, setDate] = useState("");
   const [type, setType] = useState("");
+  const navigate = useNavigate();
 
   const token =
     "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjI0LCJwbHQiOiJ3ZWIiLCJybGUiOjEsInNpZCI6IiIsImV4cCI6MTc2MTQ3ODYyNSwiaWF0IjoxNzYxMjk4NjI1fQ.DYvSaN5rt6ofGiFq1sJXPrtqEEMcU7KsKZ6X4QYZIu0iwPMKQ-4j5chJ4ZccNMRYb0WitR0tTSEqDK6BnVCVjw";
@@ -24,7 +26,8 @@ const CreateProfile = () => {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-      setData(res.data || []);
+      setCategory(""), setDate(""), setInput("");
+      navigate("/holidaylist");
     } catch (error) {
       console.log("Fetching error", error.message);
     }
@@ -35,7 +38,7 @@ const CreateProfile = () => {
   console.log(category, "category");
   return (
     <div>
-      <div className="w-[90%] mx-auto">
+      <div className="w-[90%] mx-auto mt-10">
         <div className="text-2xl font-bold">Add New Holiday</div>
         <div className="border border-gray-300 rounded-md mt-5">
           <div className="grid grid-cols-2 gap-5 px-5 mt-5">
@@ -44,6 +47,7 @@ const CreateProfile = () => {
                 type="text"
                 className="border border-gray-300 px-2 py-2 w-full rounded-md"
                 onChange={(e) => setInput(e.target.value)}
+                value={input}
               />
             </div>
             <div>
@@ -51,13 +55,14 @@ const CreateProfile = () => {
                 type="date"
                 className="border w-full rounded px-3 py-2 border-gray-300"
                 onChange={(e) => setDate(e.target.value)}
+                value={date}
               />
             </div>
           </div>
           <div className="grid grid-cols-2  gap-5 px-5 mt-5 mb-5">
             <div>
               <select
-                className="border w-full border-gray-300 rounded-md focus:outline-none focus:ring-2 ring-blue-500 cursor-pointer py-2"
+                className="border w-full px-4 border-gray-300 rounded-md focus:outline-none focus:ring-2 ring-blue-500 cursor-pointer py-2"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               >
@@ -69,7 +74,7 @@ const CreateProfile = () => {
             </div>
             <div>
               <select
-                className="border w-full border-gray-300 rounded-md focus:outline-none focus:ring-2 ring-blue-500 cursor-pointer py-2"
+                className="border w-full border-gray-300 px-4 rounded-md focus:outline-none focus:ring-2 ring-blue-500 cursor-pointer py-2"
                 value={category}
                 onChange={(e) => setType(e.target.value)}
               >
@@ -81,7 +86,7 @@ const CreateProfile = () => {
         </div>
         <button
           onClick={() => handleFetch()}
-          className="border px-3 py-1 rounded-md cursor-pointer"
+          className="border px-3 mt-5 py-1 rounded-md cursor-pointer"
         >
           Create
         </button>

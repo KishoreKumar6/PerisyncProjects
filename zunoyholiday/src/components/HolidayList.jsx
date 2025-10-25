@@ -57,8 +57,6 @@ const HolidayList = () => {
     }
   };
 
-  
-
   console.log(data, "data");
   console.log(activeId, "activeid");
   console.log(sortOrder, "sort");
@@ -117,7 +115,7 @@ const HolidayList = () => {
               {data?.data?.map((dat, i) => (
                 <tr
                   key={i}
-                  className="border-b border-gray-300 text-sm"
+                  className="border-b hover:bg-gray-50 hover:cursor-pointer border-gray-300 text-sm"
                   onClick={() => {
                     console.log("view trigge");
                     navigate(`/view/${dat.id}`);
@@ -158,7 +156,13 @@ const HolidayList = () => {
                           <div className="hover:bg-gray-100 py-1 px-1 cursor-pointer">
                             View
                           </div>
-                          <div className="hover:bg-gray-100 py-1  px-1 cursor-pointer mt-2">
+                          <div
+                            className="hover:bg-gray-100 py-1  px-1 cursor-pointer mt-2"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/update/${dat.id}`);
+                            }}
+                          >
                             Edit
                           </div>
                           <div className="hover:bg-gray-100 mt-2 py-1 px-1 cursor-pointer">
