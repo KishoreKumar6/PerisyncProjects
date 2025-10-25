@@ -35,9 +35,9 @@ const App = () => {
 
     handleFetch();
 
-    ticking = setInterval(() => {
-      setNextState((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
+    // ticking = setInterval(() => {
+    //   setNextState((prev) => (prev > 0 ? prev - 1 : 0));
+    // }, 1000);
 
     // fetch = setInterval(() => {
     //   handleFetch();
@@ -156,65 +156,152 @@ const App = () => {
                 {/* Chart */}
                 <div className="px-6 w-full">
                   <div className="flex w-full mb-6 overflow-visible">
-                    <div className="flex gap-1 w-full">
-                      {monitor?.graph?.eventsGraph.map((event, i) => {
-                        let color = "bg-gray-300";
-                        if (event.state === "up") color = "bg-green-500";
-                        if (event.state === "no_data") color = "bg-gray-200";
-                        if (event.state === "paused") color = "bg-gray-500";
-                        if (event.state === "started") color = "bg-gray-500";
-                        if (event.state === "Under Maintenance")
-                          color = "bg-blue-500";
+                    <div className="flex gap-1 w-full md:hidden">
+                      {monitor?.graph?.eventsGraph
+                        .slice(-30)
+                        .map((event, i) => {
+                          let color = "bg-gray-300";
+                          if (event.state === "up") color = "bg-green-500";
+                          if (event.state === "no_data") color = "bg-gray-200";
+                          if (event.state === "paused") color = "bg-gray-500";
+                          if (event.state === "started") color = "bg-gray-500";
+                          if (event.state === "Under Maintenance")
+                            color = "bg-blue-500";
 
-                        const isHiddenSmall =
-                          i < monitor?.graph?.eventsGraph.length - 30;
-                        const isHiddenMedium =
-                          i < monitor?.graph?.eventsGraph.length - 60;
-                        const isHiddenLg =
-                          i < monitor?.graph?.eventsGraph.length - 90;
+                          const isHiddenSmall =
+                            i < monitor?.graph?.eventsGraph.length - 30;
+                          const isHiddenMedium =
+                            i < monitor?.graph?.eventsGraph.length - 60;
+                          const isHiddenLg =
+                            i < monitor?.graph?.eventsGraph.length - 90;
 
-                        return (
-                          <div
-                            key={i}
-                            className={`relative flex-1 group ${
-                              isHiddenSmall
-                                ? "hidden sm:flex"
-                                : isHiddenMedium
-                                ? "hidden md:flex"
-                                : isHiddenLg
-                                ? "hidden lg:flex"
-                                : "flex"
-                            }`}
-                          >
-                            <div
-                              className={`h-6 w-full rounded-[2px] ${color}`}
-                            />
+                          console.log(
+                            isHiddenLg,
+                            isHiddenMedium,
+                            isHiddenSmall
+                          );
 
-                            <div className="absolute bottom-8 -translate-x-0.5 px-2 py-1 text-xs bg-black text-white rounded hidden group-hover:block z-10 w-28 text-center">
-                              <div>
-                                {event.state === "paused"
-                                  ? "Paused"
-                                  : event.state === "Under Maintenance"
-                                  ? "Under Maintenance"
-                                  : event.state === "no_data"
-                                  ? "No Data"
-                                  : `Uptime: ${event.percentage}%`}
-                              </div>
+                          return (
+                            <div key={i} className={`relative flex-1 group `}>
+                              {" "}
+                              <div
+                                className={`h-6 w-full rounded-[2px] ${color}`}
+                              />
+                              <div className="absolute bottom-8 -translate-x-0.5 px-2 py-1 text-xs bg-black text-white rounded hidden group-hover:block z-10 w-28 text-center">
+                                <div>
+                                  {event.state === "paused"
+                                    ? "Paused"
+                                    : event.state === "Under Maintenance"
+                                    ? "Under Maintenance"
+                                    : event.state === "no_data"
+                                    ? "No Data"
+                                    : `Uptime: ${event.percentage}%`}
+                                </div>
 
-                              <div>
-                                {event.start &&
-                                  new Date(event.start).toLocaleDateString(
-                                    "en-US",
-                                    {
-                                      month: "short",
-                                      day: "numeric",
-                                    }
-                                  )}
+                                <div>
+                                  {event.start &&
+                                    new Date(event.start).toLocaleDateString(
+                                      "en-US",
+                                      {
+                                        month: "short",
+                                        day: "numeric",
+                                      }
+                                    )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                    </div>
+
+                    <div className="md:flex gap-1 w-full hidden lg:hidden">
+                      {monitor?.graph?.eventsGraph
+                        .slice(-60)
+                        .map((event, i) => {
+                          let color = "bg-gray-300";
+                          if (event.state === "up") color = "bg-green-500";
+                          if (event.state === "no_data") color = "bg-gray-200";
+                          if (event.state === "paused") color = "bg-gray-500";
+                          if (event.state === "started") color = "bg-gray-500";
+                          if (event.state === "Under Maintenance")
+                            color = "bg-blue-500";
+
+                          return (
+                            <div key={i} className={`relative flex-1 group `}>
+                              {" "}
+                              <div
+                                className={`h-6 w-full rounded-[2px] ${color}`}
+                              />
+                              <div className="absolute bottom-8 -translate-x-0.5 px-2 py-1 text-xs bg-black text-white rounded hidden group-hover:block z-10 w-28 text-center">
+                                <div>
+                                  {event.state === "paused"
+                                    ? "Paused"
+                                    : event.state === "Under Maintenance"
+                                    ? "Under Maintenance"
+                                    : event.state === "no_data"
+                                    ? "No Data"
+                                    : `Uptime: ${event.percentage}%`}
+                                </div>
+
+                                <div>
+                                  {event.start &&
+                                    new Date(event.start).toLocaleDateString(
+                                      "en-US",
+                                      {
+                                        month: "short",
+                                        day: "numeric",
+                                      }
+                                    )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                    </div>
+
+                    <div className=" gap-1 w-full hidden lg:flex">
+                      {monitor?.graph?.eventsGraph
+                        .slice(-90)
+                        .map((event, i) => {
+                          let color = "bg-gray-300";
+                          if (event.state === "up") color = "bg-green-500";
+                          if (event.state === "no_data") color = "bg-gray-200";
+                          if (event.state === "paused") color = "bg-gray-500";
+                          if (event.state === "started") color = "bg-gray-500";
+                          if (event.state === "Under Maintenance")
+                            color = "bg-blue-500";
+
+                          return (
+                            <div key={i} className={`relative flex-1 group `}>
+                              {" "}
+                              <div
+                                className={`h-6 w-full rounded-[2px] ${color}`}
+                              />
+                              <div className="absolute bottom-8 -translate-x-0.5 px-2 py-1 text-xs bg-black text-white rounded hidden group-hover:block z-10 w-28 text-center">
+                                <div>
+                                  {event.state === "paused"
+                                    ? "Paused"
+                                    : event.state === "Under Maintenance"
+                                    ? "Under Maintenance"
+                                    : event.state === "no_data"
+                                    ? "No Data"
+                                    : `Uptime: ${event.percentage}%`}
+                                </div>
+
+                                <div>
+                                  {event.start &&
+                                    new Date(event.start).toLocaleDateString(
+                                      "en-US",
+                                      {
+                                        month: "short",
+                                        day: "numeric",
+                                      }
+                                    )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
                     </div>
                   </div>
                 </div>

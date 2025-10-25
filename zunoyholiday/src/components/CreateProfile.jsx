@@ -1,0 +1,93 @@
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+
+const CreateProfile = () => {
+  const [input, setInput] = useState("");
+  const [category, setCategory] = useState("");
+  const [date, setDate] = useState("");
+  const [type, setType] = useState("");
+
+  const token =
+    "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjI0LCJwbHQiOiJ3ZWIiLCJybGUiOjEsInNpZCI6IiIsImV4cCI6MTc2MTQ3ODYyNSwiaWF0IjoxNzYxMjk4NjI1fQ.DYvSaN5rt6ofGiFq1sJXPrtqEEMcU7KsKZ6X4QYZIu0iwPMKQ-4j5chJ4ZccNMRYb0WitR0tTSEqDK6BnVCVjw";
+  const handleFetch = async () => {
+    try {
+      const Payload = {
+        category: category,
+        date: date,
+        leaveName: input,
+        leaveType: type,
+      };
+      const res = await axios.post(
+        "https://dev-api.zunoy.com/api/v1/empower/2/admin/holiday",
+        Payload,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      setData(res.data || []);
+    } catch (error) {
+      console.log("Fetching error", error.message);
+    }
+  };
+
+  console.log(input, "inp");
+  console.log(type, "type");
+  console.log(category, "category");
+  return (
+    <div>
+      <div className="w-[90%] mx-auto">
+        <div className="text-2xl font-bold">Add New Holiday</div>
+        <div className="border border-gray-300 rounded-md mt-5">
+          <div className="grid grid-cols-2 gap-5 px-5 mt-5">
+            <div>
+              <input
+                type="text"
+                className="border border-gray-300 px-2 py-2 w-full rounded-md"
+                onChange={(e) => setInput(e.target.value)}
+              />
+            </div>
+            <div>
+              <input
+                type="date"
+                className="border w-full rounded px-3 py-2 border-gray-300"
+                onChange={(e) => setDate(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2  gap-5 px-5 mt-5 mb-5">
+            <div>
+              <select
+                className="border w-full border-gray-300 rounded-md focus:outline-none focus:ring-2 ring-blue-500 cursor-pointer py-2"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                <option value={""}>All</option>
+                <option value={"National"}>National</option>
+                <option value={"Religious"}>Religious</option>
+                <option value={"Festival"}>Festival</option>
+              </select>
+            </div>
+            <div>
+              <select
+                className="border w-full border-gray-300 rounded-md focus:outline-none focus:ring-2 ring-blue-500 cursor-pointer py-2"
+                value={category}
+                onChange={(e) => setType(e.target.value)}
+              >
+                <option value={"Religious"}>Fixed</option>
+                <option value={"Festival"}>Optional</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button
+          onClick={() => handleFetch()}
+          className="border px-3 py-1 rounded-md cursor-pointer"
+        >
+          Create
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default CreateProfile;
