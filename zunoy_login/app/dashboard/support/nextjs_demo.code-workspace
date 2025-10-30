@@ -1,0 +1,20 @@
+{
+  "folders": [
+	{
+		"path": "../../../../nextjs_demo"
+	},
+	{
+		"path": "../../../../first_next-app"
+	},
+	{
+		"path": "../../../../zunoy-form"
+	},
+	{
+		"path": "../../.."
+	},
+	{
+		"path": "../../../../zunoy-like"
+	}
+],
+  "settings": {}
+}

@@ -1,0 +1,28 @@
+{
+  "folders": [
+	{
+		"path": "../../zunoy-form"
+	},
+	{
+		"path": "../../hyqoo-new"
+	},
+	{
+		"path": "../../mailpit"
+	},
+	{
+		"path": "../../chartproject"
+	},
+	{
+		"path": "../../magazine"
+	},
+	{
+		"path": "../../zunoyholiday"
+	},
+	{
+		"path": ".."
+	}
+],
+  "settings": {
+    "editor.acceptSuggestionOnEnter": "on"
+  }
+}

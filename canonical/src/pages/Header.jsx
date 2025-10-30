@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ChevronUp } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import Dropdown from "../components/Dropdown";
 
 const Header = () => {
@@ -27,8 +27,8 @@ const Header = () => {
 
   return (
     <div>
-      <div className="flex gap-6">
-        <div className="relative ">
+      <div className="flex gap-5">
+        <div className="relative group">
           <button
             className="text-lg flex cursor-pointer"
             onClick={() => toggleDown()}
@@ -37,7 +37,7 @@ const Header = () => {
               Products
             </span>
             <span>
-              <ChevronUp
+              <ChevronDown
                 className={`w-4 h-4 translate-y-5 transition-all duration-200 ${
                   showDropdown ? "rotate-180" : ""
                 }`}
@@ -45,7 +45,9 @@ const Header = () => {
             </span>
           </button>
           {showDropdown && (
-            <div className="fixed z-50 left-100 top-11">
+            <div
+              className={`fixed z-50 transition-all duration-200 group-hover:top-11 left-0 -top-120`}
+            >
               <Dropdown />
             </div>
           )}
@@ -59,7 +61,7 @@ const Header = () => {
               UseCases
             </span>
             <span>
-              <ChevronUp
+              <ChevronDown
                 className={`w-4 h-4 translate-y-5 transition-all duration-200 ${
                   showUseCase ? "rotate-180" : ""
                 }`}
@@ -67,7 +69,7 @@ const Header = () => {
             </span>
           </button>
           {showUseCase && (
-            <div className="fixed z-10 left-100 top-11">
+            <div className="fixed z-10 left-0 top-11">
               <Dropdown />
             </div>
           )}
@@ -81,7 +83,7 @@ const Header = () => {
               Support
             </span>
             <span>
-              <ChevronUp
+              <ChevronDown
                 className={`w-4 h-4 translate-y-5 transition-all duration-200 ${
                   showSupport ? "rotate-180" : ""
                 }`}
@@ -89,7 +91,7 @@ const Header = () => {
             </span>
           </button>
           {showSupport && (
-            <div className="fixed z-10 left-100 top-11">
+            <div className="fixed z-10 left-0 top-11">
               <Dropdown />
             </div>
           )}
@@ -103,7 +105,7 @@ const Header = () => {
               Community
             </span>
             <span>
-              <ChevronUp
+              <ChevronDown
                 className={`w-4 h-4 translate-y-5 transition-all duration-200 ${
                   showCommunity ? "rotate-180" : ""
                 }`}
@@ -111,7 +113,7 @@ const Header = () => {
             </span>
           </button>
           {showCommunity && (
-            <div className="fixed z-10 left-100 top-11">
+            <div className="fixed z-10 left-0 top-11">
               <Dropdown />
             </div>
           )}
@@ -129,7 +131,7 @@ const Header = () => {
               Download Ubuntu
             </span>
             <span>
-              <ChevronUp
+              <ChevronDown
                 className={`w-4 h-4 translate-y-5 transition-all duration-200 ${
                   showDownload ? "rotate-180" : ""
                 }`}
@@ -137,7 +139,7 @@ const Header = () => {
             </span>
           </button>
           {showDownload && (
-            <div className="fixed z-10 left-100 top-11">
+            <div className="fixed z-10 left-0 top-11">
               <Dropdown />
             </div>
           )}

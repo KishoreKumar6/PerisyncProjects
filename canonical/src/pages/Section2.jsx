@@ -3,9 +3,9 @@ import { CircleCheck } from "lucide-react";
 
 const Section2 = () => {
   return (
-    <div className="mt-5 h-full">
-      <div className="border-b border-[#4D4D4D] pb-20">
-        <p className="text-5xl">
+    <div className="mt-3 h-full border-t border-gray-500 ">
+      <div className="border-b border-[#4D4D4D] pb-20 mt-4">
+        <p className="text-3xl lg:text-5xl">
           Latest news from{" "}
           <span className="text-[#2596be] font-bold hover:underline hover:cursor-pointer">
             our blog ›

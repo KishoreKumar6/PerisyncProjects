@@ -1,7 +1,6 @@
 function Dropdown() {
   const columns = [
     {
-      title: "",
       items: [
         { name: "Ubuntu Desktop", desc: "Fast, modern and secure Linux" },
         { name: "Ubuntu Server", desc: "Scalable Linux for the cloud" },
@@ -11,7 +10,6 @@ function Dropdown() {
       ],
     },
     {
-      title: "",
       items: [
         { name: "MicroCloud", desc: "Lightweight, automated clouds" },
         { name: "Ubuntu Pro", desc: "Security & compliance subscription" },
@@ -23,7 +21,6 @@ function Dropdown() {
       ],
     },
     {
-      title: "",
       items: [
         { name: "Kubernetes", desc: "Containerized workloads" },
         { name: "AI", desc: "Build and run your AI projects on Ubuntu" },
@@ -34,7 +31,7 @@ function Dropdown() {
   ];
 
   return (
-    <div className="absolute left-0 top-full w-[70rem] bg-[#2d2d2d] border border-gray-800 shadow-lg py-8 px-10 mt-2 z-50 grid grid-cols-3 gap-10">
+    <div className="absolute left-0 top-full w-[1000px] bg-[#2d2d2d] border border-gray-800 shadow-lg py-8 px-10 mt-2 z-50 grid grid-cols-3 gap-10">
       {columns.map((col, i) => (
         <div key={i} className="space-y-3 ">
           {col.items.map((item, ind) => (
@@ -49,7 +46,7 @@ function Dropdown() {
       ))}
 
       <div className="col-span-3 border-t border-gray-800 mt-6 pt-4 flex justify-end">
-        <button className="bg-transparent border border-gray-600 text-sm px-4 py-2 rounded text-gray-300 hover:text-white">
+        <button className="hover:cursor-pointer border border-gray-600 text-sm px-4 py-2 rounded text-gray-300 hover:text-white">
           Contact us
         </button>
       </div>

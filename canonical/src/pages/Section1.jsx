@@ -51,7 +51,7 @@ export const Section1 = () => {
         </div>
       </div>
 
-      <div className="border-t border-b sm:flex gap-5 border-[#4D4D4D] mt-10 sm:mt-20">
+      <div className="border-t sm:flex gap-5 border-[#4D4D4D] mt-10 sm:mt-20">
         <div className="sm:w-2/3 mt-8 sm:mb-20">
           <p className="text-4xl font-bold">Modern enterprise open source</p>
           <p className="text-4xl mt-3">
@@ -67,7 +67,7 @@ export const Section1 = () => {
             </div>
           </div>
         </div>
-        <div className="w-1/3 mt-3">
+        <div className="md:w-1/3 mt-3">
           <div className="w-full border-b border-[#4D4D4D]">
             <img
               src="https://res.cloudinary.com/canonical/image/fetch/f_auto,q_auto,fl_sanitize,w_102/https%3A%2F%2Fassets.ubuntu.com%2Fv1%2F66d21279-aws.png"
@@ -83,7 +83,7 @@ export const Section1 = () => {
           <div className="w-full border-b border-[#4D4D4D]">
             <img
               src="https://res.cloudinary.com/canonical/image/fetch/f_auto,q_auto,fl_sanitize,w_196/https%3A%2F%2Fassets.ubuntu.com%2Fv1%2F79de55f4-att.png"
-              className="w-30"
+              className="w-25"
             />
           </div>
           <div className="w-full border-[#4D4D4D]">

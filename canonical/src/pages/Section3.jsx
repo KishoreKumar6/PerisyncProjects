@@ -141,7 +141,7 @@ const Section3 = () => {
           </div>
         </div>
       </div>
-      <div className="flex justify-center ">
+      <div className="flex justify-center mb-20">
         <button className="border border-gray-300 px-4 py-1 mt-5 hover:cursor-pointer hover:bg-white/10">
           Secure all open source
         </button>
@@ -342,7 +342,7 @@ const Section3 = () => {
             </div>
           </div>
         </div>
-        <div className="flex justify-center ">
+        <div className="flex justify-center mb-15">
           <button className="border border-gray-300 px-4 py-1 mt-5 hover:cursor-pointer hover:bg-white/10">
             Learn More
           </button>

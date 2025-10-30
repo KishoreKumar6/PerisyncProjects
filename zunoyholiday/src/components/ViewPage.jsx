@@ -8,7 +8,7 @@ const ViewPage = () => {
   const navigate = useNavigate();
 
   const token =
-    "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjI0LCJwbHQiOiJ3ZWIiLCJybGUiOjEsInNpZCI6IiIsImV4cCI6MTc2MTQ3ODYyNSwiaWF0IjoxNzYxMjk4NjI1fQ.DYvSaN5rt6ofGiFq1sJXPrtqEEMcU7KsKZ6X4QYZIu0iwPMKQ-4j5chJ4ZccNMRYb0WitR0tTSEqDK6BnVCVjw";
+    "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjE3Mzg0NTIsImlhdCI6MTc2MTU1ODQ1Mn0.bYV4aaf5iMlBBRRqej51A9DJiM2hkRnno_pve1jg92LBfhp33Yb6hNtmv2_dCvaQCuik5qDbIQ4KO_ZeuTcfug";
 
   console.log(data, "data");
 

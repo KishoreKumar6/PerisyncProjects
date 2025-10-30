@@ -10,7 +10,7 @@ const CreateProfile = () => {
   const navigate = useNavigate();
 
   const token =
-    "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjI0LCJwbHQiOiJ3ZWIiLCJybGUiOjEsInNpZCI6IiIsImV4cCI6MTc2MTQ3ODYyNSwiaWF0IjoxNzYxMjk4NjI1fQ.DYvSaN5rt6ofGiFq1sJXPrtqEEMcU7KsKZ6X4QYZIu0iwPMKQ-4j5chJ4ZccNMRYb0WitR0tTSEqDK6BnVCVjw";
+    "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjM2MywicGx0Ijoid2ViIiwicmxlIjoxLCJzaWQiOiIiLCJleHAiOjE3NjE3Mzg0NTIsImlhdCI6MTc2MTU1ODQ1Mn0.bYV4aaf5iMlBBRRqej51A9DJiM2hkRnno_pve1jg92LBfhp33Yb6hNtmv2_dCvaQCuik5qDbIQ4KO_ZeuTcfug";
   const handleFetch = async () => {
     try {
       const Payload = {
@@ -33,21 +33,36 @@ const CreateProfile = () => {
     }
   };
 
+  const handleCancel = () => {
+    setDate("");
+    setInput("");
+    setCategory("");
+    setType("");
+  };
+
   console.log(input, "inp");
   console.log(type, "type");
   console.log(category, "category");
   return (
     <div>
       <div className="w-[90%] mx-auto mt-10">
+        <div
+          onClick={() => navigate("/holidaylist")}
+          className="cursor-pointer"
+        >
+          Back
+        </div>
         <div className="text-2xl font-bold">Add New Holiday</div>
+
         <div className="border border-gray-300 rounded-md mt-5">
           <div className="grid grid-cols-2 gap-5 px-5 mt-5">
             <div>
               <input
                 type="text"
-                className="border border-gray-300 px-2 py-2 w-full rounded-md"
+                className="border border-gray-300 px-3 py-2 w-full rounded-md"
                 onChange={(e) => setInput(e.target.value)}
                 value={input}
+                placeholder="Enter holiday name"
               />
             </div>
             <div>
@@ -75,7 +90,7 @@ const CreateProfile = () => {
             <div>
               <select
                 className="border w-full border-gray-300 px-4 rounded-md focus:outline-none focus:ring-2 ring-blue-500 cursor-pointer py-2"
-                value={category}
+                value={type}
                 onChange={(e) => setType(e.target.value)}
               >
                 <option value={"Religious"}>Fixed</option>
@@ -84,6 +99,12 @@ const CreateProfile = () => {
             </div>
           </div>
         </div>
+        <button
+          onClick={() => handleCancel()}
+          className="border px-3 mt-5 py-1 rounded-md cursor-pointer mr-3"
+        >
+          Cancel
+        </button>
         <button
           onClick={() => handleFetch()}
           className="border px-3 mt-5 py-1 rounded-md cursor-pointer"
