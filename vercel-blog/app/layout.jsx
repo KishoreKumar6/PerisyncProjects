@@ -7,9 +7,9 @@ export default function DashboardLayout({ children }) {
   return (
     <html lang="en">
       <body className="">
-        <div className="bg-zinc-50 px-3">
-          <div className="lg:max-w-[1250px] 2xl:max-w-[1400px] mx-auto">
-            <header className="flex justify-between py-2">
+        <div className="bg-zinc-50 px-3 sticky top-0 z-50">
+          <div className="lg:max-w-[1250px] 2xl:max-w-[1400px] mx-auto ">
+            <header className="flex justify-between py-2 ">
               <div className="flex">
                 <div className="flex">
                   <div>
@@ -54,10 +54,13 @@ export default function DashboardLayout({ children }) {
                       <DropDown />
                     </div>
                   </div>
-                  <div>
+                  <div className="relative group">
                     <p className="text-sm text-gray-500 mt-2 rounded-md py-1 px-3 hover:bg-gray-100 hover:cursor-pointer">
                       Enterprise
                     </p>
+                    <div className="hidden group-hover:block absolute top">
+                      <DropDown />
+                    </div>
                   </div>
                   <div>
                     <p className="text-sm text-gray-500 mt-2 rounded-md py-1 px-3 hover:bg-gray-100 hover:cursor-pointer">
@@ -88,8 +91,8 @@ export default function DashboardLayout({ children }) {
                   </button>
                 </div>
               </div>
-              <div className="lg:hidden mt-3">
-                <Menu />
+              <div className="lg:hidden mt-2 bg-white hover:cursor-pointer hover:bg-gray-100 border border-gray-300 rounded-full px-1 py-1">
+                <Menu size={20} />
               </div>
             </header>
           </div>

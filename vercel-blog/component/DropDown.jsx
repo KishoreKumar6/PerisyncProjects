@@ -38,7 +38,7 @@ function Dropdown() {
   ];
 
   return (
-    <div className="absolute left-0 bg-white top-full w-[700px] border border-gray-300 shadow-lg py-8 px-10 mt-2 z-50 grid grid-cols-3 gap-10 rounded-xl">
+    <div className="absolute left-0 bg-white top-full w-[700px] border border-gray-200 shadow-lg py-8 px-10 mt-2 z-50 grid grid-cols-3 gap-10 rounded-2xl">
       {columns.map((col, i) => (
         <div key={i} className="space-y-3 ">
           {col.items.map((item, ind) => (
