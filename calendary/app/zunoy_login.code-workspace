@@ -1,0 +1,14 @@
+{
+  "folders": [
+	{
+		"path": "../../zunoy_login"
+	},
+	{
+		"path": "../../vercel-blog"
+	},
+	{
+		"path": ".."
+	}
+],
+  "settings": {}
+}
