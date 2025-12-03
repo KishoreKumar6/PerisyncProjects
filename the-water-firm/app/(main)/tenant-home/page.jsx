@@ -1,3 +1,4 @@
+"use client";
 import React from "react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -17,8 +18,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useRouter } from "next/navigation";
 
 const tenantHome = () => {
+  const router = useRouter();
   return (
     <div className="w-full lg:w-[78%] mx-auto">
       {/* {Header} */}
@@ -54,8 +57,8 @@ const tenantHome = () => {
                 Refer a Friend
               </DropdownMenuItem>
             </div>
-            <div className="">
-              <DropdownMenuItem className="text-lg flex ">
+            <div className="" onClick={() => router.push("/user-profile")}>
+              <DropdownMenuItem className="text-lg flex">
                 <User size={20} />
                 My Profile
               </DropdownMenuItem>
@@ -67,8 +70,8 @@ const tenantHome = () => {
                 Notification
               </DropdownMenuItem>
             </div>
-            <div >
-              <DropdownMenuItem className="text-lg  text-red-600">
+            <div>
+              <DropdownMenuItem className="text-lg text-red-600">
                 {" "}
                 <LogOut className="text-red-500" />
                 Logout
