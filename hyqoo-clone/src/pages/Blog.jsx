@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import LineImage from "../assets/lineImage.png";
 import { Search, SlidersHorizontal } from "lucide-react";
 import "./fonts.css";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const Blog = () => {

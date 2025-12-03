@@ -3,7 +3,7 @@ import axios from "axios";
 import googlePlay from "../assets/googleplay.png";
 import appStore from "../assets/appstore.png";
 import qrCode from "../assets/qrcode.png";
-import phoneImage from "../assets/phone.png";
+import phoneImage from "../assets/Phone.png";
 import zunoyIcon from "../assets/zunoy-icon.png";
 import { useOutletContext } from "react-router-dom";
 import SetupMFA from "./SetupMFA";
@@ -222,7 +222,11 @@ export default function Account() {
             </div>
 
             <div className="flex flex-col items-center mt-6 md:mt-0 space-y-3">
-              <img src={qrCode} alt="QR" className="w-24 h-24 rounded bg-white" />
+              <img
+                src={qrCode}
+                alt="QR"
+                className="w-24 h-24 rounded bg-white"
+              />
               <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
                 Available on Play Store and App Store
               </p>

@@ -4,7 +4,7 @@ import { QRCodeCanvas } from "qrcode.react";
 import zunoyAuthImg from "../assets/zunoyAuth.png";
 import googlePlay from "../assets/googleplay.png";
 import appStore from "../assets/appstore.png";
-import zunoyIcon from "../assets/zunoyicon.png";
+import zunoyIcon from "../assets/Zunoyicon.png";
 import { useOutletContext } from "react-router-dom";
 
 function cls(...xs) {

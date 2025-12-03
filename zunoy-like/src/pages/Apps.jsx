@@ -4,7 +4,7 @@ import phoneImage from "../assets/Phone.png";
 import designImage from "../assets/design.png";
 import { ArrowRight } from "lucide-react";
 import axios from "axios";
-import zunoyIcon from "../assets/zunoyicon.png";
+import zunoyIcon from "../assets/Zunoyicon.png";
 
 function cls(...xs) {
   return xs.filter(Boolean).join(" ");
@@ -118,9 +118,7 @@ const Apps = () => {
                     "bg-blue-600 text-white"
                   )}
                 >
-                  {product.tierInfo?.name
-                    ? "View Dashboard"
-                    : "Try Now"}
+                  {product.tierInfo?.name ? "View Dashboard" : "Try Now"}
                 </button>
               </div>
             ))}

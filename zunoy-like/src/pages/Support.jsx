@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useOutletContext } from "react-router-dom";
 import axios from "axios";
-import zunoyIcon from "../assets/zunoyicon.png";
+import zunoyIcon from "../assets/zunoy-icon.png";
 import TicketChat from "./TicketChat";
 
 function cls(...xs) {
